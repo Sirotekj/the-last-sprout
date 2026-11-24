@@ -80,7 +80,7 @@ static func move_targets(state: GameState) -> Array[Vector2i]:
 	return result
 
 
-## Cells within pistol range that contain trifids (valid pistol targets).
+## Cells within pistol range that contain sprouts (valid pistol targets).
 static func pistol_targets(state: GameState) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for cell in range_cells(state, PISTOL_RANGE):
@@ -180,7 +180,7 @@ static func target_cells(state: GameState, action: int, cell: Vector2i, cursor: 
 	return result
 
 
-## Performs the player's action. Returns the number of killed trifids,
+## Performs the player's action. Returns the number of killed sprouts,
 ## or INVALID when the action cannot be done (state stays unchanged).
 static func perform(state: GameState, action: int, cell: Vector2i, cursor: Vector2 = Vector2.ZERO) -> int:
 	if not can_use(state, action):
@@ -203,9 +203,9 @@ static func perform(state: GameState, action: int, cell: Vector2i, cursor: Vecto
 	return killed
 
 
-## Trifid turn (GAME_DESIGN.md, chapter 6). Returns true when a trifid reaches
+## Sprout turn (GAME_DESIGN.md, chapter 6). Returns true when a sprout reaches
 ## the fighter's cell (= player lost).
-static func trifid_turn(state: GameState, rng: RandomNumberGenerator) -> bool:
+static func sprout_turn(state: GameState, rng: RandomNumberGenerator) -> bool:
 	# 1. Double all occupied cells at once, cap at 9 and remember the overflow.
 	var overflow := {}
 	for cell in GameState.all_cells():
@@ -216,7 +216,7 @@ static func trifid_turn(state: GameState, rng: RandomNumberGenerator) -> bool:
 		if doubled > GameState.MAX_COUNT:
 			overflow[cell] = doubled - GameState.MAX_COUNT
 		state.set_count(cell, doubled)
-	# 2. Spread the overflow one trifid at a time to random neighbors with room.
+	# 2. Spread the overflow one sprout at a time to random neighbors with room.
 	#    Cells are processed row by row; newly reached cells are not doubled again.
 	for cell: Vector2i in overflow:
 		var remaining: int = overflow[cell]
@@ -252,4 +252,4 @@ static func _all_neighbors_full(state: GameState, cell: Vector2i) -> bool:
 
 
 static func is_won(state: GameState) -> bool:
-	return state.total_trifids() == 0
+	return state.total_sprouts() == 0

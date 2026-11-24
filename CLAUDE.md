@@ -1,4 +1,4 @@
-# CLAUDE.md – pravidla pro práci na projektu „Den trifidů“
+# CLAUDE.md – pravidla pro práci na projektu „Poslední výhonek“
 
 ## Projekt
 - 2D tahová hra v Godot 4.7 (GDScript), základní rozlišení 800×600, ovládání myší.

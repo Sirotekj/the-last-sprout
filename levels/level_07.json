@@ -2,7 +2,7 @@
   "version": 1,
   "name": "Level 7",
   "player": { "x": 4, "y": 4 },
-  "trifids": [
+  "sprouts": [
     { "x": 1, "y": 4, "count": 1 },
     { "x": 2, "y": 2, "count": 1 },
     { "x": 4, "y": 1, "count": 1 },

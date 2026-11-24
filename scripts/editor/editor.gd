@@ -2,12 +2,12 @@ extends Control
 ## Level editor screen (GAME_DESIGN.md, chapter 11). The edited level lives in
 ## App.editor_state, so it survives a test play in the game screen.
 
-enum Tool { FIGHTER, TRIFID, ERASER }
+enum Tool { FIGHTER, SPROUT, ERASER }
 
 @onready var _board: BoardView = $Board
 @onready var _menu_button: Button = $MenuButton
 @onready var _fighter_tool: Button = $Panel/Tools/FighterTool
-@onready var _trifid_tool: Button = $Panel/Tools/TrifidTool
+@onready var _sprout_tool: Button = $Panel/Tools/SproutTool
 @onready var _eraser_tool: Button = $Panel/Tools/EraserTool
 @onready var _count_value: Label = $Panel/CountRow/Value
 @onready var _count_minus: Button = $Panel/CountRow/Minus
@@ -29,7 +29,7 @@ enum Tool { FIGHTER, TRIFID, ERASER }
 @onready var _cancel_button: Button = $Overlay/Dialog/Box/CancelButton
 
 var _state: GameState
-var _tool: int = Tool.TRIFID
+var _tool: int = Tool.SPROUT
 var _count: int = 1
 
 
@@ -39,7 +39,7 @@ func _ready() -> void:
 	_state = App.editor_state
 
 	_fighter_tool.pressed.connect(_select_tool.bind(Tool.FIGHTER))
-	_trifid_tool.pressed.connect(_select_tool.bind(Tool.TRIFID))
+	_sprout_tool.pressed.connect(_select_tool.bind(Tool.SPROUT))
 	_eraser_tool.pressed.connect(_select_tool.bind(Tool.ERASER))
 	_count_minus.pressed.connect(_change_count.bind(-1))
 	_count_plus.pressed.connect(_change_count.bind(1))
@@ -76,7 +76,7 @@ func _refresh() -> void:
 	_board.interactive = true
 	_board.queue_redraw()
 	_fighter_tool.set_pressed_no_signal(_tool == Tool.FIGHTER)
-	_trifid_tool.set_pressed_no_signal(_tool == Tool.TRIFID)
+	_sprout_tool.set_pressed_no_signal(_tool == Tool.SPROUT)
 	_eraser_tool.set_pressed_no_signal(_tool == Tool.ERASER)
 	_count_value.text = str(_count)
 	for key: String in _ammo_rows:
@@ -96,7 +96,7 @@ func _select_tool(tool: int) -> void:
 
 func _change_count(delta: int) -> void:
 	_count = clampi(_count + delta, 1, GameState.MAX_COUNT)
-	_tool = Tool.TRIFID
+	_tool = Tool.SPROUT
 	_refresh()
 
 
@@ -113,8 +113,8 @@ func _on_cell_clicked(cell: Vector2i, _cursor: Vector2) -> void:
 	match _tool:
 		Tool.FIGHTER:
 			EditorRules.place_player(_state, cell)
-		Tool.TRIFID:
-			EditorRules.place_trifids(_state, cell, _count)
+		Tool.SPROUT:
+			EditorRules.place_sprouts(_state, cell, _count)
 		Tool.ERASER:
 			EditorRules.erase(_state, cell)
 	_refresh()

@@ -8,7 +8,7 @@ const DEFAULT_AMMO := {
 	GameState.AMMO_FLAMETHROWER: 5,
 	GameState.AMMO_GRENADE: 3,
 }
-const ERROR_NO_TRIFIDS := "EDITOR_ERR_NO_TRIFIDS"
+const ERROR_NO_SPROUTS := "EDITOR_ERR_NO_SPROUTS"
 const ERROR_NO_NAME := "EDITOR_ERR_NO_NAME"
 const ERROR_INVALID := "EDITOR_ERR_INVALID"
 
@@ -22,7 +22,7 @@ static func new_level() -> GameState:
 	return state
 
 
-## Moves the fighter; trifids on the target cell are removed.
+## Moves the fighter; sprouts on the target cell are removed.
 static func place_player(state: GameState, cell: Vector2i) -> void:
 	if not GameState.in_bounds(cell):
 		return
@@ -30,8 +30,8 @@ static func place_player(state: GameState, cell: Vector2i) -> void:
 	state.player = cell
 
 
-## Sets the trifid count on a cell. Returns false for the fighter's cell.
-static func place_trifids(state: GameState, cell: Vector2i, count: int) -> bool:
+## Sets the sprout count on a cell. Returns false for the fighter's cell.
+static func place_sprouts(state: GameState, cell: Vector2i, count: int) -> bool:
 	if not GameState.in_bounds(cell) or cell == state.player:
 		return false
 	state.set_count(cell, clampi(count, 1, GameState.MAX_COUNT))
@@ -49,8 +49,8 @@ static func set_ammo(state: GameState, key: String, value: int) -> void:
 
 ## "" when the level can be played/saved, otherwise a translation key of the problem.
 static func check(state: GameState, require_name: bool) -> String:
-	if state.total_trifids() == 0:
-		return ERROR_NO_TRIFIDS
+	if state.total_sprouts() == 0:
+		return ERROR_NO_SPROUTS
 	if require_name and state.level_name.strip_edges() == "":
 		return ERROR_NO_NAME
 	if LevelLoader.validate(state.to_level_dict()) != "":

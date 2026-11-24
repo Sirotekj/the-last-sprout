@@ -1,6 +1,6 @@
 extends Control
 ## Game screen: connects the action panel and the board to the rules and runs the turn loop
-## (player action → win check → trifid turn → loss check). What to play comes from
+## (player action → win check → sprout turn → loss check). What to play comes from
 ## the App autoload (campaign level, saved game or a level from the editor).
 
 enum Dialog { MENU, LEVEL_WON, GAME_WON, LOST, LEVEL_ERROR }
@@ -94,7 +94,7 @@ func _on_cell_clicked(cell: Vector2i, cursor: Vector2) -> void:
 		var level := _campaign_level()
 		var has_next := level > 0 and LevelLoader.level_exists(level + 1)
 		_end_game(Dialog.LEVEL_WON if has_next else Dialog.GAME_WON)
-	elif Rules.trifid_turn(_state, _rng):
+	elif Rules.sprout_turn(_state, _rng):
 		_end_game(Dialog.LOST)
 	elif not Rules.can_use(_state, _selected):
 		_selected = Rules.NONE

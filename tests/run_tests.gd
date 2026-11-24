@@ -14,7 +14,7 @@ func _init() -> void:
 	_test_machine_gun()
 	_test_flamethrower()
 	_test_grenade()
-	_test_trifid_turn()
+	_test_sprout_turn()
 	_test_win()
 	_test_level_loading()
 	_test_serialization()
@@ -68,7 +68,7 @@ func _test_move() -> void:
 	var state := _state(Vector2i(4, 4))
 	state.set_count(Vector2i(5, 5), 1)
 	_check(Rules.move_targets(state).size() == 7, "move: occupied cell is not a target")
-	_check(Rules.perform(state, Rules.Action.MOVE, Vector2i(5, 5)) == Rules.INVALID, "move: cannot enter trifids")
+	_check(Rules.perform(state, Rules.Action.MOVE, Vector2i(5, 5)) == Rules.INVALID, "move: cannot enter sprouts")
 	_check(Rules.perform(state, Rules.Action.MOVE, Vector2i(6, 6)) == Rules.INVALID, "move: only one cell")
 	_check(Rules.perform(state, Rules.Action.MOVE, Vector2i(3, 3)) == 0, "move: valid move")
 	_check(state.player == Vector2i(3, 3), "move: player moved")
@@ -116,7 +116,7 @@ func _test_machine_gun() -> void:
 	Rules.perform(state, Rules.Action.MACHINE_GUN, Vector2i(0, 4), Vector2(0.5, 4.5))
 	_check(not Rules.can_use(state, Rules.Action.MACHINE_GUN), "machine gun: unusable at 0 ammo")
 	_check(Rules.perform(state, Rules.Action.MACHINE_GUN, Vector2i(5, 5), Vector2(5.5, 5.5)) == Rules.INVALID, "machine gun: no ammo is invalid")
-	_check(state.get_count(Vector2i(5, 5)) == 2, "machine gun: no ammo leaves trifids")
+	_check(state.get_count(Vector2i(5, 5)) == 2, "machine gun: no ammo leaves sprouts")
 
 
 func _test_flamethrower() -> void:
@@ -165,24 +165,24 @@ func _test_grenade() -> void:
 	_check(state.kills == 12, "grenade: kills counted")
 
 
-func _test_trifid_turn() -> void:
+func _test_sprout_turn() -> void:
 	var single := _state(Vector2i(8, 8))
 	single.set_count(Vector2i(0, 0), 1)
-	_check(not Rules.trifid_turn(single, _rng()), "turn: no loss far away")
+	_check(not Rules.sprout_turn(single, _rng()), "turn: no loss far away")
 	_check(single.get_count(Vector2i(0, 0)) == 2, "turn: 1 doubles to 2")
 	_check(single.turn == 2, "turn: counter increased")
 
 	var spread := _state(Vector2i(8, 8))
 	spread.set_count(Vector2i(4, 0), 5)
-	Rules.trifid_turn(spread, _rng())
+	Rules.sprout_turn(spread, _rng())
 	_check(spread.get_count(Vector2i(4, 0)) == 9, "turn: 5 doubles and caps at 9")
-	_check(spread.total_trifids() == 10, "turn: overflow spreads, new cell is not doubled")
+	_check(spread.total_sprouts() == 10, "turn: overflow spreads, new cell is not doubled")
 
 	var crowded := _state(Vector2i(8, 8))
 	for y in 3:
 		for x in 3:
 			crowded.set_count(Vector2i(x, y), 9)
-	Rules.trifid_turn(crowded, _rng())
+	Rules.sprout_turn(crowded, _rng())
 	_check(crowded.get_count(Vector2i(0, 0)) == 0, "turn: full corner cell surrounded by full cells dies")
 	_check(crowded.get_count(Vector2i(1, 1)) == 0, "turn: full block dies together")
 	var outside := 0
@@ -193,21 +193,21 @@ func _test_trifid_turn() -> void:
 
 	var open := _state(Vector2i(8, 8))
 	open.set_count(Vector2i(4, 4), 9)
-	Rules.trifid_turn(open, _rng())
+	Rules.sprout_turn(open, _rng())
 	_check(open.get_count(Vector2i(4, 4)) == 9, "turn: full cell with free neighbors stays at 9")
 
 	var blocked := _state(Vector2i(1, 0))
 	blocked.set_count(Vector2i(0, 0), 9)
 	blocked.set_count(Vector2i(0, 1), 9)
 	blocked.set_count(Vector2i(1, 1), 9)
-	_check(Rules.trifid_turn(blocked, _rng()), "turn: trifid reaching the fighter = loss")
+	_check(Rules.sprout_turn(blocked, _rng()), "turn: sprout reaching the fighter = loss")
 
 
 func _test_win() -> void:
 	var state := _state(Vector2i(4, 4))
 	_check(Rules.is_won(state), "win: empty board")
 	state.set_count(Vector2i(5, 5), 1)
-	_check(not Rules.is_won(state), "win: not with a trifid left")
+	_check(not Rules.is_won(state), "win: not with a sprout left")
 
 
 func _test_level_loading() -> void:
@@ -217,7 +217,7 @@ func _test_level_loading() -> void:
 		var level := LevelLoader.load_level(number)
 		_check(level != null, "level %d loads and is valid" % number)
 		if level != null:
-			_check(level.total_trifids() > 0, "level %d has trifids" % number)
+			_check(level.total_sprouts() > 0, "level %d has sprouts" % number)
 		number += 1
 
 	var state := _state(Vector2i(4, 4))
@@ -225,13 +225,13 @@ func _test_level_loading() -> void:
 	var valid := state.to_dict()
 	_check(LevelLoader.validate(valid) == "", "validate: saved level is valid")
 	var bad_count := valid.duplicate(true)
-	bad_count["trifids"][0]["count"] = 10
+	bad_count["sprouts"][0]["count"] = 10
 	_check(LevelLoader.validate(bad_count) != "", "validate: count 10 rejected")
 	var on_player := valid.duplicate(true)
-	on_player["trifids"].append({"x": 4, "y": 4, "count": 1})
-	_check(LevelLoader.validate(on_player) != "", "validate: trifid on player rejected")
+	on_player["sprouts"].append({"x": 4, "y": 4, "count": 1})
+	_check(LevelLoader.validate(on_player) != "", "validate: sprout on player rejected")
 	var duplicate := valid.duplicate(true)
-	duplicate["trifids"].append({"x": 0, "y": 0, "count": 2})
+	duplicate["sprouts"].append({"x": 0, "y": 0, "count": 2})
 	_check(LevelLoader.validate(duplicate) != "", "validate: duplicate cell rejected")
 	var no_player := valid.duplicate(true)
 	no_player.erase("player")
@@ -245,7 +245,7 @@ func _test_serialization() -> void:
 	state.turn = 4
 	var copy := GameState.from_dict(state.to_dict())
 	_check(copy.player == state.player, "serialization: player")
-	_check(copy.get_count(Vector2i(7, 1)) == 6, "serialization: trifids")
+	_check(copy.get_count(Vector2i(7, 1)) == 6, "serialization: sprouts")
 	_check(copy.kills == 5 and copy.turn == 4, "serialization: counters")
 	_check(copy.get_ammo(GameState.AMMO_GRENADE) == 2, "serialization: ammo")
 
@@ -306,17 +306,17 @@ func _test_custom_levels() -> void:
 
 func _test_editor_rules() -> void:
 	var state := EditorRules.new_level()
-	_check(state.player == Vector2i(4, 4) and state.total_trifids() == 0, "editor: new level")
-	_check(EditorRules.check(state, false) == EditorRules.ERROR_NO_TRIFIDS, "editor: needs a trifid")
-	_check(EditorRules.place_trifids(state, Vector2i(2, 2), 12), "editor: place trifids")
+	_check(state.player == Vector2i(4, 4) and state.total_sprouts() == 0, "editor: new level")
+	_check(EditorRules.check(state, false) == EditorRules.ERROR_NO_SPROUTS, "editor: needs a sprout")
+	_check(EditorRules.place_sprouts(state, Vector2i(2, 2), 12), "editor: place sprouts")
 	_check(state.get_count(Vector2i(2, 2)) == 9, "editor: count capped at 9")
-	_check(not EditorRules.place_trifids(state, Vector2i(4, 4), 3), "editor: not on the fighter")
+	_check(not EditorRules.place_sprouts(state, Vector2i(4, 4), 3), "editor: not on the fighter")
 	_check(EditorRules.check(state, true) == EditorRules.ERROR_NO_NAME, "editor: saving needs a name")
 	state.level_name = "Test"
 	_check(EditorRules.check(state, true) == "", "editor: valid level")
 	EditorRules.place_player(state, Vector2i(2, 2))
-	_check(state.player == Vector2i(2, 2) and state.get_count(Vector2i(2, 2)) == 0, "editor: fighter replaces trifids")
-	EditorRules.place_trifids(state, Vector2i(3, 3), 2)
+	_check(state.player == Vector2i(2, 2) and state.get_count(Vector2i(2, 2)) == 0, "editor: fighter replaces sprouts")
+	EditorRules.place_sprouts(state, Vector2i(3, 3), 2)
 	EditorRules.erase(state, Vector2i(3, 3))
 	_check(state.get_count(Vector2i(3, 3)) == 0, "editor: eraser")
 	EditorRules.set_ammo(state, GameState.AMMO_GRENADE, 150)

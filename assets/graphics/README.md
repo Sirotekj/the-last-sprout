@@ -19,8 +19,8 @@ zůstává neprůhledný (postava zakryje mřížku). Rámečky: průhledné je 
 |---|---|---|---|
 | `background/paper.jpg` | celý Draft.png zvětšený na 1600×1200; tlačítka, nadpis, plocha, karty a texty přemalované generovanou texturou papíru (šum podle barvy papíru z Draftu, oblast 950,940 330×40), natrhaný okraj zůstal z Draftu | 1600×1200 (JPG, bez průhlednosti) | dočasný výřez |
 | `characters/fighter.png` | Draft.png, bojovník uprostřed plochy, 477,463 118×174, smazané čáry mřížky | 108×108 | dočasný výřez |
-| `characters/trifid.png` | Draft.png, trifid vlevo nahoře, 137,188 141×175, bez štítku s číslem a mřížky | 108×108 | dočasný výřez |
-| `ui/trifid_label.png` | Draft.png, štítek trifida vlevo nahoře, 244,287 53×62, číslice „1“ smazaná, vnitřek zadaný polygonem (obrys je vlevo dole otevřený) | 59×69 | dočasný výřez |
+| `characters/sprout.png` | Draft.png, výhonek vlevo nahoře, 137,188 141×175, bez štítku s číslem a mřížky | 108×108 | dočasný výřez |
+| `ui/sprout_label.png` | Draft.png, štítek výhonku vlevo nahoře, 244,287 53×62, číslice „1“ smazaná, vnitřek zadaný polygonem (obrys je vlevo dole otevřený) | 59×69 | dočasný výřez |
 | `ui/card_frame.png` | Draft.png, karta „Pistole“, 950,212 470×133; obsah smazaný, mezery v horním/dolním okraji doplněné kopiemi čistých kusů okraje téže karty | 519×147 | dočasná náhrada (horní okraj je místy přerušovaný) |
 | `ui/button_frame.png` | Draft.png, tlačítko „Menu“, 45,32 253×116, text smazaný; používá se pro všechna tlačítka | 280×128 | dočasný výřez |
 | `icons/icon_pistol.png` | Draft.png, karta Pistole, 1006,225 114×105 | 126×116 | dočasný výřez |
@@ -32,7 +32,7 @@ zůstává neprůhledný (postava zakryje mřížku). Rámečky: průhledné je 
 
 ## Použití ve hře
 - `scenes/game/game.tscn`: pozadí `TextureRect` s `paper.jpg`, téma `game_theme.tres` na kořeni.
-- `scripts/game/board_view.gd`: bojovník a trifid jako textury (o 12 % větší než pole, stojí na
+- `scripts/game/board_view.gd`: bojovník a výhonek jako textury (o 12 % větší než pole, stojí na
   spodní hraně), štítek s počtem vpravo dole, mřížka kreslená kódem (lehce zvlněné čáry).
   Když textura chybí, kreslí se původní kolečka.
 - `scripts/game/action_panel.gd`: karty = `Button` s variantou tématu `CardButton`, ikona vlevo,
@@ -42,7 +42,7 @@ zůstává neprůhledný (postava zakryje mřížku). Rámečky: průhledné je 
 ## Co chybí / k dodání
 - Ikona pohybu (stopy nebo bota), ~200×120 px, kresba tuší na bílém.
 - Čistý prázdný rámeček karty ~520×150 px a tlačítka ~280×130 px (bez textu, souvislý obrys).
-- Štítek pro číslo trifida s uzavřeným obrysem, ~60×70 px.
-- Bojovník a trifid nakreslení přímo pro pole 108×108 (výřezy z Draftu mají jen ~120×175 px).
+- Štítek pro číslo výhonku s uzavřeným obrysem, ~60×70 px.
+- Bojovník a výhonek nakreslení přímo pro pole 108×108 (výřezy z Draftu mají jen ~120×175 px).
 - Papír bez obsahu v 1600×1200 (teď je střed papíru generovaný šumem).
 - Písmo: ručně psané s českou diakritikou (např. Caveat nebo Patrick Hand, obě OFL) – nestaženo.

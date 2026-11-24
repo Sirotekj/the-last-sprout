@@ -53,8 +53,8 @@ func _cut_characters(draft: Image) -> void:
 	])
 	_save(_fit(fighter, CELL_2X), "characters/fighter.png")
 
-	# Top-left trifid without its number label and without the grid lines.
-	var trifid := _figure(draft, Rect2i(137, 188, 141, 175), [
+	# Top-left sprout without its number label and without the grid lines.
+	var sprout := _figure(draft, Rect2i(137, 188, 141, 175), [
 		Rect2i(247, 284, 31, 57),    # label (right part)
 		Rect2i(252, 340, 26, 12),    # label bottom-right corner
 		Rect2i(242, 315, 8, 24),     # label tick next to the leg
@@ -64,7 +64,7 @@ func _cut_characters(draft: Image) -> void:
 		Rect2i(205, 355, 33, 8),
 		Rect2i(258, 355, 20, 8),
 	])
-	_save(_fit(trifid, CELL_2X), "characters/trifid.png")
+	_save(_fit(sprout, CELL_2X), "characters/sprout.png")
 
 
 func _cut_icons(draft: Image, man: Image) -> void:
@@ -107,7 +107,7 @@ func _cut_icons(draft: Image, man: Image) -> void:
 
 
 func _cut_ui(draft: Image) -> void:
-	# Number label next to the top-left trifid with the digit "1" erased. Its outline is
+	# Number label next to the top-left sprout with the digit "1" erased. Its outline is
 	# open in the bottom-left corner, so the inside is given as a polygon.
 	_save(_scaled(_figure(draft, Rect2i(244, 287, 53, 62), [
 		Rect2i(256, 301, 21, 35),    # digit
@@ -115,7 +115,7 @@ func _cut_ui(draft: Image) -> void:
 	], PackedVector2Array([
 		Vector2(252, 302), Vector2(290, 293), Vector2(287, 312), Vector2(289, 320),
 		Vector2(285, 335), Vector2(252, 341),
-	])), DRAFT_TO_2X), "ui/trifid_label.png")
+	])), DRAFT_TO_2X), "ui/sprout_label.png")
 
 	# Empty card frame: the "Pistole" card with its content removed and the gaps in
 	# the top/bottom edges patched with clean pieces of the same edge.

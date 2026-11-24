@@ -1,15 +1,15 @@
-# Den trifidů – herní a technická dokumentace
+# Poslední výhonek – herní a technická dokumentace
 
 > Zdroj pravdy pro pravidla hry, rozvržení obrazovky a formát dat.
 > Při každé změně pravidel se nejdřív upraví tento dokument, pak kód.
 
 ## 1. Přehled
 
-Tahová logická hra. Bojovník (hráč) stojí na ploše 9×9 a bojuje proti trifidům,
+Tahová logická hra. Bojovník (hráč) stojí na ploše 9×9 a bojuje proti výhonkům,
 kteří se každý tah množí a šíří. Hráč a počítač se střídají: hráč provede jednu akci,
-počítač pak nechá trifidy vyrůst a vyhodnotí výhru nebo prohru.
+počítač pak nechá výhonky vyrůst a vyhodnotí výhru nebo prohru.
 
-Jeden program **DenTrifidu** se třemi obrazovkami (kap. 8):
+Jeden program **TheLastSprout** se třemi obrazovkami (kap. 8):
 
 | Obrazovka | Účel |
 |---|---|
@@ -44,7 +44,7 @@ Podle návrhu `inspirace/Draft.png`. Rozměry jsou orientační a doladí se př
 │ │     pole 54 px            │   │ Plamenomet        8  │ │
 │ │     = 486×486 px          │   │ Granáty           6  │ │
 │ │                           │   │──────────────────────│ │
-│ │                           │   │ Počet zabitých: 0    │ │
+│ │                           │   │ Zničené výhonky: 0   │ │
 │ └───────────────────────────┘   │ Tah: 1               │ │
 │                                 └──────────────────────┘ │
 └──────────────────────────────────────────────────────────┘
@@ -54,9 +54,9 @@ Podle návrhu `inspirace/Draft.png`. Rozměry jsou orientační a doladí se př
 - **Hrací plocha vlevo:** 9×9 polí po 54 px.
 - **Panel vpravo:** 5 karet (Pohyb, Pistole, Kulomet, Plamenomet, Granáty). U zbraní je
   zbývající počet použití, u pistole „∞“. Vybraná karta je zvýrazněná, karta s počtem 0
-  je zašedlá. Pod kartami je „Počet zabitých“ a číslo tahu.
+  je zašedlá. Pod kartami je „Zničené výhonky“ (počítadlo) a číslo tahu.
 - **Vzhled:** kreslený styl na pozadí se strukturou papíru (inspirace: `inspirace/Draft.png`,
-  `inspirace/Man.png`, `inspirace/Trifid.png`).
+  `inspirace/Man.png`, `inspirace/Sprout.png`).
 
 ## 4. Hrací plocha
 
@@ -64,7 +64,7 @@ Podle návrhu `inspirace/Draft.png`. Rozměry jsou orientační a doladí se př
 - Každé pole obsahuje právě jedno z:
   - nic (prázdné),
   - bojovníka (na ploše je vždy právě jeden),
-  - trifidy s počtem 1–9. Číslo udává počet trifidů na poli, nikdy nesmí být větší než 9.
+  - výhonky s počtem 1–9. Číslo udává počet výhonků na poli, nikdy nesmí být větší než 9.
 
 ## 5. Tah hráče
 
@@ -81,7 +81,7 @@ pole bojovníka je nejvýše R délek pole, tedy `dx² + dy² ≤ R²`.
 | Akce | Zvýraznění | Kliknutí | Spotřeba |
 |---|---|---|---|
 | **Pohyb** | prázdná pole z 8 okolních polí (jen uvnitř plochy) | bojovník se přesune na pole | neomezeně |
-| **Pistole** | pole v dosahu 5 | jen na pole s trifidy: počet → 0, trifidi zmizí | neomezeně |
+| **Pistole** | pole v dosahu 5 | jen na pole s výhonky: počet → 0, výhonky zmizí | neomezeně |
 | **Kulomet** | až po najetí myší nad plochu: linie 4 polí (viz níže) | všechna zvýrazněná pole: počet → 0 | −1 |
 | **Plamenomet** | až po najetí myší nad plochu: výseč 30° (viz níže) | všechna zvýrazněná pole: počet → 0 | −1 |
 | **Granát** | jemně dosah 4, oblast 3×3 až pod kurzorem (viz níže) | všech 9 polí oblasti 3×3: počet → 0 | −1 |
@@ -112,37 +112,37 @@ pole bojovníka je nejvýše R délek pole, tedy `dx² + dy² ≤ R²`.
 - Na kraji plochy se oblast ořízne.
 - Granát bojovníka nezraní.
 
-**Počet zabitých** se po každé akci zvýší o skutečný počet odebraných trifidů,
+Počítadlo **Zničené výhonky** se po každé akci zvýší o skutečný počet odebraných výhonků,
 tedy o součet úbytků na všech zasažených polích.
 
-## 6. Tah trifidů
+## 6. Tah výhonků
 
 Proběhne automaticky hned po tahu hráče (pokud hráč tahem nevyhrál):
 
-1. **Zdvojnásobení:** všechna pole s trifidy se najednou zdvojnásobí.
+1. **Zdvojnásobení:** všechna pole s výhonky se najednou zdvojnásobí.
 2. **Strop 9:** co přesáhne 9, se stane přebytkem a pole má 9.
-3. **Šíření:** přebytek se rozděluje po jednom trifidovi. Každý jde na náhodně vybrané
+3. **Šíření:** přebytek se rozděluje po jednom výhonku. Každý jde na náhodně vybrané
    sousední pole (z 8 okolních uvnitř plochy), které ještě nemá 9.
    - Pole s přebytkem se zpracovávají po řádcích shora dolů, zleva doprava.
-   - Pole, kam trifid dopadne, se v tomto tahu už znovu nezdvojnásobuje.
-   - Šíření je jediný způsob, jak trifidi obsazují nová pole.
+   - Pole, kam výhonek dopadne, se v tomto tahu už znovu nezdvojnásobuje.
+   - Šíření je jediný způsob, jak výhonky obsazují nová pole.
    - Když už žádný soused nemá místo, zbytek přebytku zanikne.
-4. **Pole bojovníka:** je mezi sousedy, kam může trifid dopadnout. Dopad na bojovníka
+4. **Pole bojovníka:** je mezi sousedy, kam může výhonek dopadnout. Dopad na bojovníka
    znamená **prohru** (tah okamžitě končí).
-5. **Přelidnění:** po šíření se každé pole s 9 trifidy, jehož všichni sousedé (uvnitř
+5. **Přelidnění:** po šíření se každé pole s 9 výhonky, jehož všichni sousedé (uvnitř
    plochy) mají také 9, vyprázdní na 0. Vyhodnocuje se pro všechna pole najednou,
-   takže souvislý blok plných polí zanikne celý. Tyto trifidy se nepočítají
-   do „Počtu zabitých“.
+   takže souvislý blok plných polí zanikne celý. Tyto výhonky se nepočítají
+   do počítadla „Zničené výhonky“.
 
-Příklad: pole s 5 trifidy se zdvojnásobí na 10, zůstane na něm 9 a 1 trifid se rozšíří
+Příklad: pole s 5 výhonky se zdvojnásobí na 10, zůstane na něm 9 a 1 výhonek se rozšíří
 na náhodné sousední pole.
 
 ## 7. Výhra a prohra
 
-- **Výhra levelu:** na ploše nezbyl žádný trifid. Kontroluje se po tahu hráče.
+- **Výhra levelu:** na ploše nezbyl žádný výhonek. Kontroluje se po tahu hráče.
   - Nejde-li o poslední level, zobrazí se nabídka „Další level“.
   - Po posledním levelu hráč vyhrál celou hru.
-- **Prohra:** trifid při šíření vstoupí na pole bojovníka. Zobrazí se nabídka
+- **Prohra:** výhonek při šíření vstoupí na pole bojovníka. Zobrazí se nabídka
   „Opakovat level“ (případně „Menu“).
 
 ## 8. Průběh hry a obrazovky
@@ -151,9 +151,9 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
 (asi 0,35 s); po spuštění programu se hlavní menu rozsvítí z černé.
 
 - **Hlavní menu:**
-  - nahoře nadpis „Den trifidů“, uprostřed pod sebou tlačítka
+  - nahoře nadpis „Poslední výhonek“, uprostřed pod sebou tlačítka
     **Nová hra | Pokračovat | O hře | Editor | Vypnout**,
-  - vlevo od nabídky obrázek trifidů (`inspirace/Trifid.png`), vpravo bojovník
+  - vlevo od nabídky obrázek výhonků (`inspirace/Sprout.png`), vpravo bojovník
     (`inspirace/Man.png`),
   - Nová hra spustí Level 1, Pokračovat načte uloženou hru (bez ní je zašedlé),
     Editor otevře editor levelů, Vypnout ukončí program,
@@ -170,8 +170,8 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
 - Jedna ukládací pozice: `user://save.json`.
 - Hráč ukládá ručně volbou **Uložit** v menu ve hře; uložení přepíše předchozí.
 - Ukládá se: odkud level je (číslo levelu kampaně nebo soubor vlastního levelu),
-  pozice a počty všech trifidů, pozice bojovníka, zbývající použití kulometu,
-  plamenometu a granátů, počet zabitých a číslo tahu.
+  pozice a počty všech výhonků, pozice bojovníka, zbývající použití kulometu,
+  plamenometu a granátů, počet zničených výhonků a číslo tahu.
 - Uloženou hru načte volba **Pokračovat** v hlavním menu.
 
 ## 10. Formát levelu (JSON)
@@ -187,7 +187,7 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
   "version": 1,
   "name": "Level 1",
   "player": { "x": 4, "y": 4 },
-  "trifids": [
+  "sprouts": [
     { "x": 0, "y": 0, "count": 1 },
     { "x": 8, "y": 0, "count": 1 },
     { "x": 0, "y": 8, "count": 1 },
@@ -198,7 +198,7 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
 ```
 
 **Validace:** souřadnice 0–8, `count` 1–9, každé pole nejvýše jednou, bojovník není
-na poli s trifidy, munice ≥ 0. Editor navíc nedovolí uložit level bez trifidů.
+na poli s výhonky, munice ≥ 0. Editor navíc nedovolí uložit level bez výhonků.
 
 ## 11. Editor levelů
 
@@ -207,9 +207,9 @@ a autorovi hry k tvorbě kampaně.
 
 - Vlevo stejná plocha 9×9 jako ve hře, vpravo panel.
 - **Nástroje:**
-  - **Bojovník:** klik přesune bojovníka na pole (trifidi na tom poli zmizí).
+  - **Bojovník:** klik přesune bojovníka na pole (výhonky na tom poli zmizí).
     Na ploše je vždy právě jeden bojovník.
-  - **Trifid:** klik nastaví na poli zvolený počet 1–9 (volba − / +); na bojovníka nejde.
+  - **Výhonek:** klik nastaví na poli zvolený počet 1–9 (volba − / +); na bojovníka nejde.
   - **Guma:** klik pole vyprázdní. Pravé tlačítko myši maže s jakýmkoli nástrojem.
 - **Munice:** počty kulometu, plamenometu a granátů (− / +, 0–99).
 - **Název levelu:** píše se z klávesnice (jediné místo ve hře s klávesnicí).
@@ -222,7 +222,7 @@ a autorovi hry k tvorbě kampaně.
   - **Hrát:** spustí právě upravovaný stav ve hře (i neuložený); Ukončit hru vrátí
     do editoru se stejným stavem.
   - **Menu:** návrat do hlavního menu.
-- Kontrola před uložením a hraním: aspoň jeden trifid a platná data podle kap. 10.
+- Kontrola před uložením a hraním: aspoň jeden výhonek a platná data podle kap. 10.
 
 ## 12. Grafika
 
@@ -230,16 +230,16 @@ Kreslený styl, černé linky na papíře. Potřebné assety:
 
 - pozadí s texturou papíru, rámy tlačítek a karet,
 - bojovník,
-- trifid a štítek s číslem,
+- výhonek a štítek s číslem,
 - ikony karet: pohyb, pistole, kulomet, plamenomet, granát,
 - zvýraznění polí (dosah, cíl pod kurzorem),
-- efekty: výstřel, plamen, výbuch, růst a šíření trifidů,
+- efekty: výstřel, plamen, výbuch, růst a šíření výhonků,
 - obrazovky menu, výhry a prohry.
 
 ## 13. Zvuk a hudba (návrh)
 
 - **Zvuky:** výstřel pistole, dávka kulometu, plamenomet, výbuch granátu, krok,
-  růst a šíření trifidů, kliknutí v menu, výhra, prohra.
+  růst a šíření výhonků, kliknutí v menu, výhra, prohra.
 - **Hudba:** tlumená napjatá smyčka během hry, klidnější motiv v menu.
 - **Zdroje:** knihovny s licencí CC0 nebo vlastní tvorba. Na hledání a návrh zvuků
   může později vzniknout samostatný agent.
@@ -253,7 +253,7 @@ Kreslený styl, černé linky na papíře. Potřebné assety:
 
 ## 15. Otevřené otázky
 
-- Vyvážení: počty munice a rozmístění trifidů v jednotlivých levelech.
+- Vyvážení: počty munice a rozmístění výhonků v jednotlivých levelech.
 - Pořadí, v jakém se při šíření zpracovávají pole s přebytkem (teď po řádcích; ověřit hraním).
 - Náhoda: použít pevný seed pro každý level (stejná hra při opakování), nebo náhodný?
   Ukládat stav generátoru do uložené hry?

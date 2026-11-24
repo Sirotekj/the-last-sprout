@@ -15,7 +15,7 @@ const INK_LIGHT := 0.85
 
 
 func _init() -> void:
-	_convert("Trifid.png", "menu_trifids.png")
+	_convert("Sprout.png", "menu_sprouts.png")
 	_convert("Man.png", "menu_fighter.png")
 	quit()
 

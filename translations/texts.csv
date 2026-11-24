@@ -4,7 +4,7 @@ ACTION_PISTOL,Pistole
 ACTION_MACHINE_GUN,Kulomet
 ACTION_FLAMETHROWER,Plamenomet
 ACTION_GRENADE,Granáty
-KILLS,Počet zabitých: %d
+KILLS,Zničené výhonky: %d
 TURN,Tah: %d
 LEVEL_TITLE,Level %d
 BTN_MENU,Menu
@@ -14,11 +14,11 @@ BTN_NEXT_LEVEL,Další level
 BTN_RESTART,Hrát znovu
 BTN_QUIT,Ukončit hru
 MSG_MENU,Menu
-MSG_LEVEL_WON,Level dokončen! Všichni trifidi jsou zničeni.
-MSG_GAME_WON,Vyhrál jsi! Zničil jsi všechny trifidy.
-MSG_LOST,Prohra! Trifidi se dostali k bojovníkovi.
+MSG_LEVEL_WON,Level dokončen! Všechny výhonky jsou zničené.
+MSG_GAME_WON,Vyhrál jsi! Zničil jsi všechny výhonky.
+MSG_LOST,Prohra! Výhonky se dostaly k bojovníkovi.
 MSG_LEVEL_ERROR,Level se nepodařilo načíst.
-GAME_TITLE,Den trifidů
+GAME_TITLE,Poslední výhonek
 BTN_NEW_GAME,Nová hra
 BTN_EDITOR,Editor
 BTN_EXIT,Vypnout
@@ -33,15 +33,15 @@ MSG_SAVE_FAILED,Hru se nepodařilo uložit.
 EDITOR_TITLE,Editor levelů
 EDITOR_UNTITLED,Bez názvu
 TOOL_FIGHTER,Bojovník
-TOOL_TRIFID,Trifid
+TOOL_SPROUT,Výhonek
 TOOL_ERASER,Guma
-EDITOR_COUNT,Počet trifidů
+EDITOR_COUNT,Počet výhonků
 EDITOR_NAME_PLACEHOLDER,Název levelu
 EDITOR_LOAD_TITLE,Načíst level
 EDITOR_CAMPAIGN_ITEM,Kampaň %d: %s
 EDITOR_CUSTOM_ITEM,Vlastní: %s
 EDITOR_NO_LEVELS,Žádné levely.
-EDITOR_ERR_NO_TRIFIDS,Level musí mít aspoň jednoho trifida.
+EDITOR_ERR_NO_SPROUTS,Level musí mít aspoň jeden výhonek.
 EDITOR_ERR_NO_NAME,Nejdřív napiš název levelu.
 EDITOR_ERR_INVALID,Level není platný.
 EDITOR_ERR_WRITE,Level se nepodařilo uložit.

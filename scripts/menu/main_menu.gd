@@ -9,7 +9,7 @@ extends Control
 
 
 func _ready() -> void:
-	_continue_button.disabled = not SaveGame.exists()
+	_continue_button.disabled = SaveGame.load_game().is_empty()
 	_about_button.disabled = true  # "About" is added later.
 	_new_game_button.pressed.connect(App.start_campaign.bind(1))
 	_continue_button.pressed.connect(App.continue_saved)

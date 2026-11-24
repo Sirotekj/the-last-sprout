@@ -1,6 +1,6 @@
 class_name BoardView
 extends Control
-## Draws the 9×9 board (hand-drawn grid, fighter and trifid sprites) and turns mouse input
+## Draws the 9×9 board (hand-drawn grid, fighter and sprout sprites) and turns mouse input
 ## into cell clicks. Falls back to simple shapes when a sprite is missing.
 
 ## `cursor` is the mouse position in cell units (1.0 = one cell), needed by the flamethrower.
@@ -11,8 +11,8 @@ signal cell_right_clicked(cell: Vector2i)
 const CELL_SIZE := 54.0
 
 const FIGHTER_TEXTURE := "res://assets/graphics/characters/fighter.png"
-const TRIFID_TEXTURE := "res://assets/graphics/characters/trifid.png"
-const LABEL_TEXTURE := "res://assets/graphics/ui/trifid_label.png"
+const SPROUT_TEXTURE := "res://assets/graphics/characters/sprout.png"
+const LABEL_TEXTURE := "res://assets/graphics/ui/sprout_label.png"
 
 const INK_COLOR := Color(0.12, 0.1, 0.09)
 const GRID_COLOR := Color(0.12, 0.1, 0.09, 0.85)
@@ -28,7 +28,7 @@ const HOVER_OUTLINE_COLOR := Color(0.75, 0.12, 0.03, 1.0)
 const CAUGHT_COLOR := Color(0.8, 0.1, 0.05)
 const AIM_GUIDE_COLOR := Color(0.6, 0.08, 0.02, 0.8)
 const AIM_GUIDE_WIDTH := 1.5
-## Number label in the bottom-right corner of a trifid cell (fraction of the cell).
+## Number label in the bottom-right corner of a sprout cell (fraction of the cell).
 const LABEL_SIZE := Vector2(0.38, 0.45)
 const LABEL_FONT_SIZE := 15
 ## Sprites are drawn a bit bigger than the cell (standing on its bottom edge).
@@ -36,7 +36,7 @@ const SPRITE_SCALE := 1.12
 ## Shapes used when a sprite is missing.
 const PLAYER_COLOR := Color(0.35, 0.25, 0.15)
 const PLAYER_INNER_COLOR := Color(0.85, 0.7, 0.5)
-const TRIFID_COLOR := Color(0.3, 0.55, 0.2)
+const SPROUT_COLOR := Color(0.3, 0.55, 0.2)
 const FALLBACK_FONT_SIZE := 22
 
 var state: GameState
@@ -46,7 +46,7 @@ var interactive: bool = true
 var _cursor: Vector2 = Vector2.ZERO
 var _hovering: bool = false
 var _fighter_texture: Texture2D = _load_texture(FIGHTER_TEXTURE)
-var _trifid_texture: Texture2D = _load_texture(TRIFID_TEXTURE)
+var _sprout_texture: Texture2D = _load_texture(SPROUT_TEXTURE)
 var _label_texture: Texture2D = _load_texture(LABEL_TEXTURE)
 var _grid_lines: Array[PackedVector2Array] = []
 
@@ -91,8 +91,8 @@ func _draw() -> void:
 			_draw_player(cell)
 		var count := state.get_count(cell)
 		if count > 0:
-			_draw_trifid(cell, count)
-	# Outlines go over the sprites so targets stay visible on top of the trifids.
+			_draw_sprout(cell, count)
+	# Outlines go over the sprites so targets stay visible on top of the sprouts.
 	for outline: Array in outlines:
 		for cell: Vector2i in outline[0]:
 			draw_rect(_cell_rect(cell).grow(-2.0), outline[1], false, outline[2])
@@ -207,16 +207,16 @@ func _draw_player(cell: Vector2i) -> void:
 	draw_circle(center, CELL_SIZE * 0.2, PLAYER_INNER_COLOR)
 
 
-func _draw_trifid(cell: Vector2i, count: int) -> void:
+func _draw_sprout(cell: Vector2i, count: int) -> void:
 	var rect := _cell_rect(cell)
 	var center := rect.get_center()
 	if cell == state.player:
 		draw_arc(center, CELL_SIZE * 0.46, 0.0, TAU, 32, CAUGHT_COLOR, 3.0)
-	if _trifid_texture == null or _label_texture == null:
-		_draw_trifid_shape(rect, count)
+	if _sprout_texture == null or _label_texture == null:
+		_draw_sprout_shape(rect, count)
 		return
-	# The trifid stands a bit to the left to make room for its number label.
-	draw_texture_rect(_trifid_texture, _sprite_rect(rect).grow_individual(5.0, 0.0, -5.0, 0.0), false)
+	# The sprout stands a bit to the left to make room for its number label.
+	draw_texture_rect(_sprout_texture, _sprite_rect(rect).grow_individual(5.0, 0.0, -5.0, 0.0), false)
 	var label_size := LABEL_SIZE * CELL_SIZE
 	var label_rect := Rect2(rect.end - label_size - Vector2(1.0, 1.0), label_size)
 	draw_texture_rect(_label_texture, label_rect, false)
@@ -227,9 +227,9 @@ func _draw_trifid(cell: Vector2i, count: int) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, label_rect.size.x, LABEL_FONT_SIZE, INK_COLOR)
 
 
-func _draw_trifid_shape(rect: Rect2, count: int) -> void:
+func _draw_sprout_shape(rect: Rect2, count: int) -> void:
 	var center := rect.get_center()
-	draw_circle(center, CELL_SIZE * 0.36, TRIFID_COLOR)
+	draw_circle(center, CELL_SIZE * 0.36, SPROUT_COLOR)
 	var font := get_theme_default_font()
 	var baseline := center.y + (font.get_ascent(FALLBACK_FONT_SIZE) - font.get_descent(FALLBACK_FONT_SIZE)) / 2.0
 	draw_string(font, Vector2(rect.position.x, baseline), str(count),

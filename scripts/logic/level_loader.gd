@@ -137,23 +137,23 @@ static func validate(data: Dictionary) -> String:
 	var player := _read_cell(data["player"])
 	if not GameState.in_bounds(player):
 		return "player is outside the board"
-	if not (data.get("trifids") is Array):
-		return "missing trifids"
+	if not (data.get("sprouts") is Array):
+		return "missing sprouts"
 	var seen := {}
-	for trifid: Variant in data["trifids"]:
-		if not (trifid is Dictionary):
-			return "invalid trifid entry"
-		var cell := _read_cell(trifid)
+	for sprout: Variant in data["sprouts"]:
+		if not (sprout is Dictionary):
+			return "invalid sprout entry"
+		var cell := _read_cell(sprout)
 		if not GameState.in_bounds(cell):
-			return "trifid is outside the board"
+			return "sprout is outside the board"
 		if cell == player:
-			return "trifid is on the player's cell"
+			return "sprout is on the player's cell"
 		if seen.has(cell):
 			return "two entries for cell %s" % cell
 		seen[cell] = true
-		var count: Variant = trifid.get("count")
+		var count: Variant = sprout.get("count")
 		if not _is_number(count) or int(count) < 1 or int(count) > GameState.MAX_COUNT:
-			return "trifid count must be 1-%d" % GameState.MAX_COUNT
+			return "sprout count must be 1-%d" % GameState.MAX_COUNT
 	if not (data.get("ammo") is Dictionary):
 		return "missing ammo"
 	var ammo: Dictionary = data["ammo"]

@@ -87,7 +87,7 @@ toggle_mode = true
 theme_override_font_sizes/font_size = 16
 text = "TOOL_FIGHTER"
 
-[node name="TrifidTool" type="Button" parent="Panel/Tools"]
+[node name="SproutTool" type="Button" parent="Panel/Tools"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -95,7 +95,7 @@ focus_mode = 0
 theme_type_variation = &"CardButton"
 toggle_mode = true
 theme_override_font_sizes/font_size = 16
-text = "TOOL_TRIFID"
+text = "TOOL_SPROUT"
 
 [node name="EraserTool" type="Button" parent="Panel/Tools"]
 custom_minimum_size = Vector2(0, 44)

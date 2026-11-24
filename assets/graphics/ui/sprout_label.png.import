@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bx0q7lh13r4s0"
-path="res://.godot/imported/menu_trifids.png-754f8e68b331a439a3c02f940a230559.ctex"
+uid="uid://blaram5w0x84d"
+path="res://.godot/imported/sprout_label.png-fbf93014019eef7855a176fa7af16ec7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/graphics/menu/menu_trifids.png"
-dest_files=["res://.godot/imported/menu_trifids.png-754f8e68b331a439a3c02f940a230559.ctex"]
+source_file="res://assets/graphics/ui/sprout_label.png"
+dest_files=["res://.godot/imported/sprout_label.png-fbf93014019eef7855a176fa7af16ec7.ctex"]
 
 [params]
 

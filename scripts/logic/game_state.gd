@@ -17,7 +17,7 @@ var ammo: Dictionary = {AMMO_MACHINE_GUN: 0, AMMO_FLAMETHROWER: 0, AMMO_GRENADE:
 var kills: int = 0
 var turn: int = 1
 
-## Number of trifids per cell, row by row (index = y * SIZE + x). 0 = empty cell.
+## Number of sprouts per cell, row by row (index = y * SIZE + x). 0 = empty cell.
 var _counts: PackedInt32Array = PackedInt32Array()
 
 
@@ -49,7 +49,7 @@ func set_count(cell: Vector2i, count: int) -> void:
 	_counts[cell.y * SIZE + cell.x] = clampi(count, 0, MAX_COUNT)
 
 
-func total_trifids() -> int:
+func total_sprouts() -> int:
 	var total := 0
 	for count in _counts:
 		total += count
@@ -67,8 +67,8 @@ static func from_dict(data: Dictionary) -> GameState:
 	state.level_name = str(data.get("name", ""))
 	var player_data: Dictionary = data["player"]
 	state.player = Vector2i(int(player_data["x"]), int(player_data["y"]))
-	for trifid: Dictionary in data["trifids"]:
-		state.set_count(Vector2i(int(trifid["x"]), int(trifid["y"])), int(trifid["count"]))
+	for sprout: Dictionary in data["sprouts"]:
+		state.set_count(Vector2i(int(sprout["x"]), int(sprout["y"])), int(sprout["count"]))
 	var ammo_data: Dictionary = data["ammo"]
 	for key in AMMO_KEYS:
 		state.ammo[key] = int(ammo_data.get(key, 0))
@@ -93,16 +93,16 @@ func to_level_dict() -> Dictionary:
 ## Serializes the state; the format is a superset of the level format,
 ## so it can be used both for levels and for saved games.
 func to_dict() -> Dictionary:
-	var trifids: Array = []
+	var sprouts: Array = []
 	for cell in all_cells():
 		var count := get_count(cell)
 		if count > 0:
-			trifids.append({"x": cell.x, "y": cell.y, "count": count})
+			sprouts.append({"x": cell.x, "y": cell.y, "count": count})
 	return {
 		"version": FORMAT_VERSION,
 		"name": level_name,
 		"player": {"x": player.x, "y": player.y},
-		"trifids": trifids,
+		"sprouts": sprouts,
 		"ammo": ammo.duplicate(),
 		"kills": kills,
 		"turn": turn,

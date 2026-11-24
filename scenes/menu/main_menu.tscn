@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://assets/graphics/ui/game_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets/graphics/background/paper.jpg" id="3_paper"]
-[ext_resource type="Texture2D" path="res://assets/graphics/menu/menu_trifids.png" id="4_trifids"]
+[ext_resource type="Texture2D" path="res://assets/graphics/menu/menu_sprouts.png" id="4_sprouts"]
 [ext_resource type="Texture2D" path="res://assets/graphics/menu/menu_fighter.png" id="5_fighter"]
 
 [node name="MainMenu" type="Control"]
@@ -38,14 +38,14 @@ text = "GAME_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Trifids" type="TextureRect" parent="."]
+[node name="Sprouts" type="TextureRect" parent="."]
 layout_mode = 0
 offset_left = 30.0
 offset_top = 165.0
 offset_right = 280.0
 offset_bottom = 540.0
 mouse_filter = 2
-texture = ExtResource("4_trifids")
+texture = ExtResource("4_sprouts")
 expand_mode = 1
 stretch_mode = 5
 

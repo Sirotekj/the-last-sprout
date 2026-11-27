@@ -204,8 +204,9 @@ static func perform(state: GameState, action: int, cell: Vector2i, cursor: Vecto
 
 
 ## Sprout turn (GAME_DESIGN.md, chapter 6). Returns true when a sprout reaches
-## the fighter's cell (= player lost).
-static func sprout_turn(state: GameState, rng: RandomNumberGenerator) -> bool:
+## the fighter's cell (= player lost). When `report` is given, it is filled with
+## the intermediate steps for the animations.
+static func sprout_turn(state: GameState, rng: RandomNumberGenerator, report: TurnReport = null) -> bool:
 	# 1. Double all occupied cells at once, cap at 9 and remember the overflow.
 	var overflow := {}
 	for cell in GameState.all_cells():
@@ -216,6 +217,8 @@ static func sprout_turn(state: GameState, rng: RandomNumberGenerator) -> bool:
 		if doubled > GameState.MAX_COUNT:
 			overflow[cell] = doubled - GameState.MAX_COUNT
 		state.set_count(cell, doubled)
+	if report != null:
+		report.grown = state.duplicate_state()
 	# 2. Spread the overflow one sprout at a time to random neighbors with room.
 	#    Cells are processed row by row; newly reached cells are not doubled again.
 	for cell: Vector2i in overflow:
@@ -230,8 +233,16 @@ static func sprout_turn(state: GameState, rng: RandomNumberGenerator) -> bool:
 			var target := options[rng.randi_range(0, options.size() - 1)]
 			state.set_count(target, state.get_count(target) + 1)
 			remaining -= 1
+			if report != null:
+				report.spread_from.append(cell)
+				report.spread_to.append(target)
 			if target == state.player:
+				if report != null:
+					report.spread = state.duplicate_state()
+					report.lost = true
 				return true
+	if report != null:
+		report.spread = state.duplicate_state()
 	# 3. Overcrowding: every full cell whose neighbors are all full dies out.
 	#    Evaluated at once, so a whole block of full cells disappears together.
 	var overcrowded: Array[Vector2i] = []
@@ -240,6 +251,8 @@ static func sprout_turn(state: GameState, rng: RandomNumberGenerator) -> bool:
 			overcrowded.append(cell)
 	for cell in overcrowded:
 		state.set_count(cell, 0)
+	if report != null:
+		report.overcrowded = overcrowded
 	state.turn += 1
 	return false
 

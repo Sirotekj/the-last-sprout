@@ -236,6 +236,27 @@ Kreslený styl, černé linky na papíře. Potřebné assety:
 - efekty: výstřel, plamen, výbuch, růst a šíření výhonků,
 - obrazovky menu, výhry a prohry.
 
+**Podoba výhonku podle počtu** (zdroj `inspirace/Sprouts_faze.png`, kresby zleva):
+- 1–3 výhonky: malý výhonek,
+- 4–6 výhonků: střední výhonek,
+- 7–9 výhonků: velký výhonek,
+- zničené pole: uvadlý výhonek (jen během animace zničení).
+
+Všechny fáze mají stejné měřítko, aby byl vidět růst. Editor používá stejné obrázky
+(bez animací).
+
+**Animace** (všechny trvají 0,5 s, plynulý rozjezd i dobrzdění – ease-in-out):
+1. **Pohyb:** bojovník se po kliknutí přesune ze svého pole na cílové pole.
+2. **Zničení:** na každém poli, kde zbraň zničila výhonky, se objeví uvadlý výhonek
+   a během animace zmizí.
+3. **Růst:** po tahu hráče se všechna pole zdvojnásobí (strop 9) okamžitě, bez animace.
+4. **Šíření:** všechny přebytečné výhonky letí najednou (jako malý výhonek) z původního
+   pole na pole, kam dopadnou. Počet na cílovém poli se změní až po dopadu.
+   Když výhonek doletí na bojovníka, zobrazí se prohra až po skončení animace.
+5. **Přelidnění:** pole, která přelidněním zanikla, se ukážou jako uvadlá (jako zničení).
+
+Během animací hra nereaguje na kliknutí na plochu, karty ani tlačítko Menu.
+
 ## 13. Zvuk a hudba (návrh)
 
 - **Zvuky:** výstřel pistole, dávka kulometu, plamenomet, výbuch granátu, krok,
@@ -257,7 +278,7 @@ Kreslený styl, černé linky na papíře. Potřebné assety:
 - Pořadí, v jakém se při šíření zpracovávají pole s přebytkem (teď po řádcích; ověřit hraním).
 - Náhoda: použít pevný seed pro každý level (stejná hra při opakování), nebo náhodný?
   Ukládat stav generátoru do uložené hry?
-- Animace tahů: rychlost a zda jde animace přeskočit kliknutím.
+- Animace tahů: zda jde animaci přeskočit kliknutím (rychlost je zatím 0,5 s).
 - Celkový počet levelů.
 - Konkrétní zvuky a hudba.
 - Ikona hry.

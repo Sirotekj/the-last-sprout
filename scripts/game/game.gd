@@ -35,6 +35,8 @@ var _source: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _selected: int = Rules.NONE
 var _game_over: bool = false
+## True while the turn animations play; input is ignored meanwhile.
+var _busy: bool = false
 var _dialog: int = Dialog.MENU
 
 
@@ -42,7 +44,7 @@ func _ready() -> void:
 	_rng.randomize()
 	_panel.action_selected.connect(_on_action_selected)
 	_board.cell_clicked.connect(_on_cell_clicked)
-	_menu_button.pressed.connect(_show_dialog.bind(Dialog.MENU))
+	_menu_button.pressed.connect(_on_menu_pressed)
 	_continue_button.pressed.connect(_hide_dialog)
 	_save_button.pressed.connect(_on_save_pressed)
 	_next_button.pressed.connect(_on_next_pressed)
@@ -61,6 +63,7 @@ func _ready() -> void:
 
 
 func _begin(state: GameState) -> void:
+	_busy = false
 	_selected = Rules.NONE
 	_game_over = false
 	_hide_dialog()
@@ -79,26 +82,52 @@ func _campaign_level() -> int:
 
 
 func _on_action_selected(action: int) -> void:
-	if _game_over or not Rules.can_use(_state, action):
+	if _busy or _game_over or not Rules.can_use(_state, action):
 		return
 	_selected = action
 	_refresh()
 
 
 func _on_cell_clicked(cell: Vector2i, cursor: Vector2) -> void:
-	if _game_over or _overlay.visible or _selected == Rules.NONE:
+	if _busy or _game_over or _overlay.visible or _selected == Rules.NONE:
 		return
+	var before := _state.duplicate_state()
 	if Rules.perform(_state, _selected, cell, cursor) == Rules.INVALID:
 		return
+	_busy = true
+	_refresh()
+	# Player's action: the fighter walks, or the destroyed sprouts wilt.
+	if _state.player != before.player:
+		await _board.play_move(before.player)
+	else:
+		await _board.play_wilt(_emptied_cells(before, _state))
 	if Rules.is_won(_state):
 		var level := _campaign_level()
 		var has_next := level > 0 and LevelLoader.level_exists(level + 1)
+		_busy = false
 		_end_game(Dialog.LEVEL_WON if has_next else Dialog.GAME_WON)
-	elif Rules.sprout_turn(_state, _rng):
+		_refresh()
+		return
+	# Sprout turn: instant growth, spreading flight, then overcrowded cells wilt.
+	var report := TurnReport.new()
+	var lost := Rules.sprout_turn(_state, _rng, report)
+	await _board.play_spread(report.grown, report.spread_from, report.spread_to)
+	await _board.play_wilt(report.overcrowded)
+	_busy = false
+	if lost:
 		_end_game(Dialog.LOST)
 	elif not Rules.can_use(_state, _selected):
 		_selected = Rules.NONE
 	_refresh()
+
+
+## Cells that had sprouts in `before` and are empty in `after`.
+static func _emptied_cells(before: GameState, after: GameState) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for cell in GameState.all_cells():
+		if before.get_count(cell) > 0 and after.get_count(cell) == 0:
+			result.append(cell)
+	return result
 
 
 func _end_game(dialog: int) -> void:
@@ -119,9 +148,14 @@ func _refresh() -> void:
 	_turn_label.text = tr("TURN") % _state.turn
 	_board.state = _state
 	_board.action = _selected
-	_board.interactive = not _game_over
+	_board.interactive = not _game_over and not _busy
 	_board.queue_redraw()
 	_panel.refresh(_state, _selected, not _game_over)
+
+
+func _on_menu_pressed() -> void:
+	if not _busy:
+		_show_dialog(Dialog.MENU)
 
 
 func _show_dialog(dialog: int) -> void:

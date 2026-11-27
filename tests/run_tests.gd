@@ -202,6 +202,39 @@ func _test_sprout_turn() -> void:
 	blocked.set_count(Vector2i(1, 1), 9)
 	_check(Rules.sprout_turn(blocked, _rng()), "turn: sprout reaching the fighter = loss")
 
+	# Turn report used by the animations.
+	var reported := _state(Vector2i(8, 8))
+	reported.set_count(Vector2i(4, 0), 5)
+	reported.set_count(Vector2i(0, 8), 2)
+	var report := TurnReport.new()
+	Rules.sprout_turn(reported, _rng(), report)
+	_check(report.grown.get_count(Vector2i(4, 0)) == 9 and report.grown.get_count(Vector2i(0, 8)) == 4,
+		"report: board after doubling")
+	_check(report.grown.total_sprouts() == 13, "report: nothing has spread yet after doubling")
+	_check(report.spread_from == [Vector2i(4, 0)] and report.spread_to.size() == 1,
+		"report: one spreading sprout from the overflowing cell")
+	_check(Rules.neighbors(Vector2i(4, 0)).has(report.spread_to[0]), "report: sprout lands on a neighbor")
+	_check(report.spread.get_count(report.spread_to[0]) == 1, "report: board after spreading")
+	_check(report.overcrowded.is_empty() and not report.lost, "report: no overcrowding, no loss")
+
+	var crowded_report := TurnReport.new()
+	var crowded2 := _state(Vector2i(8, 8))
+	for y in 3:
+		for x in 3:
+			crowded2.set_count(Vector2i(x, y), 9)
+	Rules.sprout_turn(crowded2, _rng(), crowded_report)
+	_check(crowded_report.overcrowded.has(Vector2i(0, 0)), "report: overcrowded cells listed")
+	_check(crowded_report.spread.get_count(Vector2i(0, 0)) == 9, "report: overcrowded cell is full before dying")
+
+	var lost_report := TurnReport.new()
+	var blocked2 := _state(Vector2i(1, 0))
+	blocked2.set_count(Vector2i(0, 0), 9)
+	blocked2.set_count(Vector2i(0, 1), 9)
+	blocked2.set_count(Vector2i(1, 1), 9)
+	Rules.sprout_turn(blocked2, _rng(), lost_report)
+	_check(lost_report.lost and lost_report.spread_to[-1] == Vector2i(1, 0),
+		"report: loss ends with the sprout landing on the fighter")
+
 
 func _test_win() -> void:
 	var state := _state(Vector2i(4, 4))

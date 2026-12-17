@@ -11,7 +11,7 @@ extends Control
 func _ready() -> void:
 	_continue_button.disabled = SaveGame.load_game().is_empty()
 	_about_button.disabled = true  # "About" is added later.
-	_new_game_button.pressed.connect(App.start_campaign.bind(1))
+	_new_game_button.pressed.connect(App.new_game)
 	_continue_button.pressed.connect(App.continue_saved)
 	_editor_button.pressed.connect(App.open_editor)
 	_exit_button.pressed.connect(_on_exit_pressed)

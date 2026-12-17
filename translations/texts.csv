@@ -49,3 +49,13 @@ EDITOR_ERR_WRITE,Level se nepodařilo uložit.
 EDITOR_SAVED,Uloženo: %s
 EDITOR_SAVED_CAMPAIGN,Uloženo do kampaně jako level %d.
 EDITOR_LOADED,Načteno: %s
+BTN_OK,OK
+BTN_HELP,Nápověda
+TUTORIAL_1,"Ve tvém světě (tvořeném 9 × 9 čtverců) se přemnožují nebezpečné masožravé rostliny. A ty jsi jediný, kdo je dokáže zastavit."
+TUTORIAL_2,Toto jsi ty.
+TUTORIAL_3,"Když vybereš pohyb, můžeš se přesunout o 1 pole všemi směry."
+TUTORIAL_4,"Toto jsou tvé zbraně, některých máš omezeně a liší se dosahem a rozsahem."
+TUTORIAL_5,"Toto jsou tví nepřátelé – nebezpečné masožravé rostliny. Když se k tobě dostanou, prohráváš."
+TUTORIAL_6,"Množí se geometrickou řadou a když jich je na poli více než 9, rozšíří se do okolí."
+TUTORIAL_7,"Pokud je výhonků kolem sebe už moc, hynou."
+TUTORIAL_8,"Tady je tvé skóre za jednotlivý level a za všechny dohromady. Můžeš zde vidět i počet tahů. To je vše. Šťastný lov!"

@@ -11,7 +11,8 @@ const SOURCE_CAMPAIGN := "campaign"
 const SOURCE_CUSTOM := "custom"
 const SOURCE_EDITOR := "editor"
 
-## What the game screen plays: {"state": GameState, "start": GameState, "source": Dictionary}.
+## What the game screen plays: {"state": GameState, "start": GameState, "source": Dictionary},
+## optionally "tutorial": true to show the tutorial over it.
 ## `source` is {"type": "campaign", "level": N, "campaign_kills": K}, {"type": "custom", "path": ...}
 ## or {"type": "editor"} (test play from the editor).
 var game_request: Dictionary = {}
@@ -48,11 +49,16 @@ func open_editor() -> void:
 	change_screen(EDITOR_SCENE)
 
 
+## "Nová hra": Level 1 from zero; the very first time with the tutorial.
+func new_game() -> void:
+	start_campaign(1, {}, not Settings.tutorial_seen())
+
+
 ## Starts campaign level `level`; `source` defaults to a new game (no kills so far).
-func start_campaign(level: int, source: Dictionary = {}) -> void:
+func start_campaign(level: int, source: Dictionary = {}, tutorial: bool = false) -> void:
 	if source.is_empty():
 		source = Campaign.source_for(level)
-	_play(LevelLoader.load_level(level), source)
+	_play(LevelLoader.load_level(level), source, tutorial)
 
 
 func continue_saved() -> void:
@@ -80,11 +86,12 @@ func change_screen(path: String) -> void:
 	_busy = false
 
 
-func _play(state: GameState, source: Dictionary) -> void:
+func _play(state: GameState, source: Dictionary, tutorial: bool = false) -> void:
 	game_request = {
 		"state": state,
 		"start": state.duplicate_state() if state != null else null,
 		"source": source,
+		"tutorial": tutorial,
 	}
 	change_screen(GAME_SCENE)
 

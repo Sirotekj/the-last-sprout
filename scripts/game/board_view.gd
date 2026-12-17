@@ -57,6 +57,11 @@ const FALLBACK_FONT_SIZE := 22
 var state: GameState
 var action: int = Rules.NONE
 var interactive: bool = true
+## Part of the board that is shown (the tutorial shows small pieces of it).
+var view: Rect2i = Rect2i(0, 0, GameState.SIZE, GameState.SIZE)
+## Size of one cell in pixels; set `view` and `cell_size` before adding the node.
+var cell_size: float = CELL_SIZE
+var show_grid: bool = true
 
 var _cursor: Vector2 = Vector2.ZERO
 var _hovering: bool = false
@@ -66,6 +71,8 @@ var _phase_textures: Array[Texture2D] = _load_phase_textures()
 var _wilted_texture: Texture2D = _load_texture(WILTED_TEXTURE)
 var _label_texture: Texture2D = _load_texture(LABEL_TEXTURE)
 var _grid_lines: Array[PackedVector2Array] = []
+## Whether each grid line is on the outer border (drawn thicker).
+var _grid_borders: Array[bool] = []
 
 ## Animation state. `_shown` replaces `state` for the sprout counts while set.
 var _shown: GameState = null
@@ -78,23 +85,23 @@ var _wilted: Array[Vector2i] = []
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2.ONE * CELL_SIZE * GameState.SIZE
+	custom_minimum_size = Vector2(view.size) * cell_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_grid()
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		_cursor = event.position / CELL_SIZE
+		_cursor = _to_cells(event.position)
 		_hovering = true
 		queue_redraw()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var cursor: Vector2 = event.position / CELL_SIZE
+		var cursor: Vector2 = _to_cells(event.position)
 		var cell := Vector2i(cursor.floor())
 		if interactive and GameState.in_bounds(cell):
 			cell_clicked.emit(cell, cursor)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		var cell := Vector2i((event.position / CELL_SIZE).floor())
+		var cell := Vector2i(_to_cells(event.position).floor())
 		if interactive and GameState.in_bounds(cell):
 			cell_right_clicked.emit(cell)
 
@@ -108,14 +115,18 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	# The paper comes from the background texture, the board only draws ink.
 	if state == null:
-		_draw_grid()
+		if show_grid:
+			_draw_grid()
 		return
 	var outlines := _draw_highlights()
-	_draw_grid()
+	if show_grid:
+		_draw_grid()
 	var counts := _shown if _shown != null else state
 	var fighter := _fighter_position()
 	var fighter_cell := Vector2i(fighter.round())
 	for cell in GameState.all_cells():
+		if not view.has_point(cell):
+			continue
 		if cell == fighter_cell:
 			_draw_player(fighter)
 		var count := counts.get_count(cell)
@@ -192,7 +203,7 @@ func _draw_flights() -> void:
 		if texture != null:
 			draw_texture_rect(texture, _sprite_rect(rect), false)
 		else:
-			draw_circle(rect.get_center(), CELL_SIZE * 0.2, SPROUT_COLOR)
+			draw_circle(rect.get_center(), cell_size * 0.2, SPROUT_COLOR)
 
 
 func _draw_wilted(cell: Vector2i) -> void:
@@ -201,7 +212,7 @@ func _draw_wilted(cell: Vector2i) -> void:
 	if _wilted_texture != null:
 		draw_texture_rect(_wilted_texture, _sprite_rect(rect), false, Color(1, 1, 1, alpha))
 	else:
-		draw_circle(rect.get_center(), CELL_SIZE * 0.3, Color(SPROUT_COLOR.darkened(0.5), alpha))
+		draw_circle(rect.get_center(), cell_size * 0.3, Color(SPROUT_COLOR.darkened(0.5), alpha))
 
 
 ## Thin guide showing where the machine gun or the flamethrower is aimed.
@@ -211,14 +222,14 @@ func _draw_aim_guide() -> void:
 	var aim := Rules.aim_vector(state, _cursor)
 	if aim == Vector2.ZERO:
 		return
-	var center := Rules.fighter_center(state) * CELL_SIZE
+	var center := _to_pixels(Rules.fighter_center(state))
 	match action:
 		Rules.Action.MACHINE_GUN:
 			var step := aim / maxf(absf(aim.x), absf(aim.y))
-			var end := center + step * Rules.MACHINE_GUN_LENGTH * CELL_SIZE
+			var end := center + step * Rules.MACHINE_GUN_LENGTH * cell_size
 			draw_line(center, end, AIM_GUIDE_COLOR, AIM_GUIDE_WIDTH, true)
 		Rules.Action.FLAMETHROWER:
-			var radius := Rules.FLAME_RADIUS * CELL_SIZE
+			var radius := Rules.FLAME_RADIUS * cell_size
 			var half := deg_to_rad(Rules.FLAME_ANGLE / 2.0)
 			var axis := aim.angle()
 			draw_line(center, center + Vector2.from_angle(axis - half) * radius, AIM_GUIDE_COLOR, AIM_GUIDE_WIDTH, true)
@@ -261,16 +272,21 @@ func _fill_cells(cells: Array[Vector2i], color: Color) -> void:
 ## Precomputes slightly wobbly grid lines so the grid looks drawn by hand.
 func _build_grid() -> void:
 	_grid_lines.clear()
-	var length := CELL_SIZE * GameState.SIZE
-	for i in range(0, GameState.SIZE + 1):
-		var offset := i * CELL_SIZE
-		_grid_lines.append(_wobbly_line(Vector2(offset, 0), Vector2(offset, length), i * 2))
-		_grid_lines.append(_wobbly_line(Vector2(0, offset), Vector2(length, offset), i * 2 + 1))
+	_grid_borders.clear()
+	var size := Vector2(view.size) * cell_size
+	for i in range(0, view.size.x + 1):
+		var x := i * cell_size
+		_grid_lines.append(_wobbly_line(Vector2(x, 0), Vector2(x, size.y), i * 2))
+		_grid_borders.append(i == 0 or i == view.size.x)
+	for i in range(0, view.size.y + 1):
+		var y := i * cell_size
+		_grid_lines.append(_wobbly_line(Vector2(0, y), Vector2(size.x, y), i * 2 + 1))
+		_grid_borders.append(i == 0 or i == view.size.y)
 
 
 func _wobbly_line(from: Vector2, to: Vector2, line_seed: int) -> PackedVector2Array:
 	var points := PackedVector2Array()
-	var steps := GameState.SIZE * 2
+	var steps := maxi(view.size.x, view.size.y) * 2
 	var normal := (to - from).orthogonal().normalized()
 	for step in steps + 1:
 		var t := float(step) / steps
@@ -286,10 +302,9 @@ func _noise(a: int, b: int) -> float:
 
 
 func _draw_grid() -> void:
-	var last := _grid_lines.size() - 2
 	for i in _grid_lines.size():
 		var line := _grid_lines[i]
-		var is_border := i < 2 or i >= last
+		var is_border := _grid_borders[i]
 		draw_polyline(line, GRID_COLOR, 2.6 if is_border else 1.6, true)
 		# A second, lighter stroke next to the line, like a pen going over it twice.
 		var shift := Vector2(0.9, 0.7) if is_border else Vector2(0.6, -0.5)
@@ -298,8 +313,8 @@ func _draw_grid() -> void:
 			shadow.append(point + shift)
 		draw_polyline(shadow, GRID_SHADOW_COLOR, 1.2, true)
 	# Outer double border like in the sketch.
-	var length := CELL_SIZE * GameState.SIZE
-	draw_rect(Rect2(Vector2.ONE * -4.0, Vector2.ONE * (length + 8.0)), GRID_SHADOW_COLOR, false, 1.5)
+	var size := Vector2(view.size) * cell_size
+	draw_rect(Rect2(Vector2.ONE * -4.0, size + Vector2.ONE * 8.0), GRID_SHADOW_COLOR, false, 1.5)
 
 
 func _draw_player(position: Vector2) -> void:
@@ -308,38 +323,39 @@ func _draw_player(position: Vector2) -> void:
 		draw_texture_rect(_fighter_texture, _sprite_rect(rect), false)
 		return
 	var center := rect.get_center()
-	draw_circle(center, CELL_SIZE * 0.38, PLAYER_COLOR)
-	draw_circle(center, CELL_SIZE * 0.2, PLAYER_INNER_COLOR)
+	draw_circle(center, cell_size * 0.38, PLAYER_COLOR)
+	draw_circle(center, cell_size * 0.2, PLAYER_INNER_COLOR)
 
 
 func _draw_sprout(cell: Vector2i, count: int) -> void:
 	var rect := _cell_rect(cell)
 	var center := rect.get_center()
 	if cell == state.player:
-		draw_arc(center, CELL_SIZE * 0.46, 0.0, TAU, 32, CAUGHT_COLOR, 3.0)
+		draw_arc(center, cell_size * 0.46, 0.0, TAU, 32, CAUGHT_COLOR, 3.0)
 	var texture := _sprout_texture_for(count)
 	if texture == null or _label_texture == null:
 		_draw_sprout_shape(rect, count)
 		return
 	# The sprout stands a bit to the left to make room for its number label.
-	draw_texture_rect(texture,_sprite_rect(rect).grow_individual(5.0, 0.0, -5.0, 0.0), false)
-	var label_size := LABEL_SIZE * CELL_SIZE
+	draw_texture_rect(texture,_sprite_rect(rect).grow_individual(_scaled(5.0), 0.0, -_scaled(5.0), 0.0), false)
+	var label_size := LABEL_SIZE * cell_size
 	var label_rect := Rect2(rect.end - label_size - Vector2(1.0, 1.0), label_size)
 	draw_texture_rect(_label_texture, label_rect, false)
+	var font_size := roundi(_scaled(LABEL_FONT_SIZE))
 	var font := get_theme_default_font()
 	var baseline := label_rect.get_center().y \
-		+ (font.get_ascent(LABEL_FONT_SIZE) - font.get_descent(LABEL_FONT_SIZE)) / 2.0
+		+ (font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
 	draw_string(font, Vector2(label_rect.position.x + 1.0, baseline), str(count),
-		HORIZONTAL_ALIGNMENT_CENTER, label_rect.size.x, LABEL_FONT_SIZE, INK_COLOR)
+		HORIZONTAL_ALIGNMENT_CENTER, label_rect.size.x, font_size, INK_COLOR)
 
 
 func _draw_sprout_shape(rect: Rect2, count: int) -> void:
 	var center := rect.get_center()
-	draw_circle(center, CELL_SIZE * 0.36, SPROUT_COLOR)
+	draw_circle(center, cell_size * 0.36, SPROUT_COLOR)
 	var font := get_theme_default_font()
 	var baseline := center.y + (font.get_ascent(FALLBACK_FONT_SIZE) - font.get_descent(FALLBACK_FONT_SIZE)) / 2.0
 	draw_string(font, Vector2(rect.position.x, baseline), str(count),
-		HORIZONTAL_ALIGNMENT_CENTER, CELL_SIZE, FALLBACK_FONT_SIZE, Color.WHITE)
+		HORIZONTAL_ALIGNMENT_CENTER, cell_size, FALLBACK_FONT_SIZE, Color.WHITE)
 
 
 func _cell_rect(cell: Vector2i) -> Rect2:
@@ -348,7 +364,22 @@ func _cell_rect(cell: Vector2i) -> Rect2:
 
 ## Cell-sized rectangle at a (possibly fractional) cell position.
 func _cell_rect_at(position: Vector2) -> Rect2:
-	return Rect2(position * CELL_SIZE, Vector2.ONE * CELL_SIZE)
+	return Rect2(_to_pixels(position), Vector2.ONE * cell_size)
+
+
+## Pixel length given for the normal cell size, scaled to `cell_size`.
+func _scaled(pixels: float) -> float:
+	return pixels * cell_size / CELL_SIZE
+
+
+## Board position in cells -> pixels inside this control (respects `view`).
+func _to_pixels(position: Vector2) -> Vector2:
+	return (position - Vector2(view.position)) * cell_size
+
+
+## Pixels inside this control -> board position in cells.
+func _to_cells(pixels: Vector2) -> Vector2:
+	return pixels / cell_size + Vector2(view.position)
 
 
 ## Phase texture for a sprout count (small / medium / big), or the old single sprite.

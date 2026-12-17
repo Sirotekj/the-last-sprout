@@ -33,19 +33,26 @@ const HIGHLIGHT_BORDER_COLOR := Color(0.75, 0.25, 0.05, 0.9)
 ## Whole card (frame, icon, texts) when the action cannot be used.
 const DISABLED_MODULATE := Color(1, 1, 1, 0.3)
 
+## Cards to show (set before adding the node); the tutorial shows only some of them.
+var actions: Array = Rules.ACTIONS
+## Cards only for looking at (tutorial pictures): they ignore the mouse.
+var display_only: bool = false
+
 var _buttons: Dictionary = {}  # action -> Button
 var _counts: Dictionary = {}  # action -> Label with remaining uses
 var _highlights: Dictionary = {}  # action -> Panel shown on the selected card
 
 
 func _ready() -> void:
-	for action in Rules.ACTIONS:
+	for action: int in actions:
 		var button := Button.new()
 		button.theme_type_variation = &"CardButton"
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size = Vector2(0, CARD_HEIGHT)
 		button.pressed.connect(_on_button_pressed.bind(action))
+		if display_only:
+			button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 		var highlight := Panel.new()
 		var style := StyleBoxFlat.new()

@@ -25,6 +25,7 @@ const FIRST_LEVEL := 1
 @onready var _message: Label = $Overlay/Dialog/Box/Message
 @onready var _continue_button: Button = $Overlay/Dialog/Box/ContinueButton
 @onready var _save_button: Button = $Overlay/Dialog/Box/SaveButton
+@onready var _help_button: Button = $Overlay/Dialog/Box/HelpButton
 @onready var _next_button: Button = $Overlay/Dialog/Box/NextButton
 @onready var _restart_button: Button = $Overlay/Dialog/Box/RestartButton
 @onready var _quit_button: Button = $Overlay/Dialog/Box/QuitButton
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_menu_button.pressed.connect(_on_menu_pressed)
 	_continue_button.pressed.connect(_hide_dialog)
 	_save_button.pressed.connect(_on_save_pressed)
+	_help_button.pressed.connect(_on_help_pressed)
 	_next_button.pressed.connect(_on_next_pressed)
 	_restart_button.pressed.connect(_on_restart_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
@@ -61,6 +63,9 @@ func _ready() -> void:
 	_source = request["source"]
 	_start = request["start"]
 	_begin(request["state"])
+	if request.get("tutorial", false):
+		Settings.set_tutorial_seen()
+		_show_tutorial()
 
 
 func _begin(state: GameState) -> void:
@@ -166,6 +171,7 @@ func _show_dialog(dialog: int) -> void:
 	_message.text = tr(DIALOG_MESSAGES[dialog])
 	_continue_button.visible = dialog == Dialog.MENU
 	_save_button.visible = dialog == Dialog.MENU
+	_help_button.visible = dialog == Dialog.MENU
 	_next_button.visible = dialog == Dialog.LEVEL_WON
 	_restart_button.visible = _start != null
 	_overlay.visible = true
@@ -173,6 +179,16 @@ func _show_dialog(dialog: int) -> void:
 
 func _hide_dialog() -> void:
 	_overlay.visible = false
+
+
+func _on_help_pressed() -> void:
+	_hide_dialog()
+	_show_tutorial()
+
+
+## The tutorial goes over the whole screen and blocks it until its last "OK".
+func _show_tutorial() -> void:
+	add_child(Tutorial.new())
 
 
 func _on_save_pressed() -> void:

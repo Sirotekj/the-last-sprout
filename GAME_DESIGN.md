@@ -158,10 +158,12 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
   - vlevo od nabídky obrázek výhonků (`inspirace/Sprout.png`), vpravo bojovník
     (`inspirace/Man.png`),
   - Nová hra spustí Level 1, Pokračovat načte uloženou hru (bez ní je zašedlé),
+    při úplně první Nové hře se nad Levelem 1 zobrazí Nápověda (viz níže),
     Editor otevře editor levelů, Vypnout ukončí program,
   - O hře je zatím zašedlé (pravidla a ovládání se doplní později).
 - **Hra:** obrazovka podle kap. 3.
-  - **Menu ve hře:** Pokračovat, Uložit, Hrát znovu, Ukončit hru.
+  - **Menu ve hře:** Pokračovat, Uložit, Nápověda, Hrát znovu, Ukončit hru.
+    Nápověda zavře menu a spustí návod; po posledním „OK“ se hráč vrátí do hry.
   - Ukončit hru vrátí hráče do hlavního menu (u levelu spuštěného z editoru zpět do editoru).
 - **Výhra levelu, výhra hry, prohra:** dialog s nabídkou dalšího kroku
   (Další level / Hrát znovu / Ukončit hru).
@@ -174,9 +176,30 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
   - Výhonky zaniklé přelidněním se nepočítají (stejně jako u „Zničené výhonky“).
 - **Editor:** viz kap. 11.
 
+**Nápověda (návod):**
+- Zobrazí se při úplně první Nové hře na daném počítači (pak se uloží příznak
+  `tutorial_seen` do `user://settings.json`) a kdykoli přes Menu ve hře → Nápověda.
+- Řada 8 modálních oken. Celá obrazovka za oknem se ztmaví a nereaguje na myš.
+- Každé okno: nahoře text, pod ním obrázek nebo animace v ručně kresleném rámečku
+  (dvojitá linka jako okraj plochy), dole tlačítko „OK“, které přejde na další okno.
+  Jiné tlačítko (přeskočit, zavřít) není.
+- Obrázky se kreslí kódem ze stejných obrázků a karet jako ve hře:
+
+| # | Text | Obrázek / animace |
+|---|---|---|
+| 1 | Ve tvém světě (tvořeném 9 × 9 čtverců) se přemnožují nebezpečné masožravé rostliny. A ty jsi jediný, kdo je dokáže zastavit. | ilustrační plocha 9×9: bojovník uprostřed, 8 polí kolem prázdných, na ostatních polích výhonky s různými počty 1–9 |
+| 2 | Toto jsi ty. | bojovník |
+| 3 | Když vybereš pohyb, můžeš se přesunout o 1 pole všemi směry. | karta Pohyb |
+| 4 | Toto jsou tvé zbraně, některých máš omezeně a liší se dosahem a rozsahem. | karty Pistole, Kulomet, Plamenomet, Granáty pod sebou (s počty jako v panelu) |
+| 5 | Toto jsou tví nepřátelé – nebezpečné masožravé rostliny. Když se k tobě dostanou, prohráváš. | výhonek se štítkem 1 |
+| 6 | Množí se geometrickou řadou a když jich je na poli více než 9, rozšíří se do okolí. | animace na ploše 3×3: uprostřed 4 → 8 → 16 (9 zůstane, 7 se rozletí na sousední pole jako ve hře); opakuje se s prolnutím průhledností |
+| 7 | Pokud je výhonků kolem sebe už moc, hynou. | animace na ploše 4×4 plné devítek: prostřední 2×2 uvadne jako při přelidnění ve hře; opakuje se s prolnutím |
+| 8 | Tady je tvé skóre za jednotlivý level a za všechny dohromady. Můžeš zde vidět i počet tahů. To je vše. Šťastný lov! | jen nápisy „Zničené výhonky: 0“, „Tah: 1“, „Zničené celkem: 0“ |
+
 ## 9. Ukládání
 
 - Jedna ukládací pozice: `user://save.json`.
+- Nastavení programu (zatím jen příznak `tutorial_seen`): `user://settings.json`.
 - Hráč ukládá ručně volbou **Uložit** v menu ve hře; uložení přepíše předchozí.
 - Ukládá se: odkud level je (číslo levelu kampaně nebo soubor vlastního levelu),
   pozice a počty všech výhonků, pozice bojovníka, zbývající použití kulometu,

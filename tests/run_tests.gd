@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_serialization()
 	_test_save_game()
 	_test_campaign_kills()
+	_test_settings()
 	_test_custom_levels()
 	_test_editor_rules()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -319,6 +320,17 @@ func _test_save_game() -> void:
 	_check(not campaign.is_empty() and Campaign.completed_kills(campaign["source"]) == 17,
 		"save: campaign kills restored")
 	_remove(TEST_SAVE)
+
+
+const TEST_SETTINGS := "user://test_settings.json"
+
+
+func _test_settings() -> void:
+	_remove(TEST_SETTINGS)
+	_check(not Settings.tutorial_seen(TEST_SETTINGS), "settings: tutorial not seen without a file")
+	_check(Settings.set_tutorial_seen(TEST_SETTINGS) == OK, "settings: written")
+	_check(Settings.tutorial_seen(TEST_SETTINGS), "settings: tutorial seen after saving")
+	_remove(TEST_SETTINGS)
 
 
 func _test_campaign_kills() -> void:

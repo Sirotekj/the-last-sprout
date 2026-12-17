@@ -27,6 +27,10 @@ const CARD_HEIGHT := 60.0
 const ICON_WIDTH := 92.0
 const ICON_MARGIN := 7.0
 const COUNT_WIDTH := 44.0
+## Space between the count and the right edge of the card frame.
+const CARD_PADDING := 14.0
+## Top and bottom inset of the name and the count (they are centred inside it).
+const TEXT_MARGIN := 4.0
 const UNLIMITED_TEXT := "∞"
 const HIGHLIGHT_COLOR := Color(0.98, 0.78, 0.25, 0.45)
 const HIGHLIGHT_BORDER_COLOR := Color(0.75, 0.25, 0.05, 0.9)
@@ -80,9 +84,11 @@ func _ready() -> void:
 		title.text = LABEL_KEYS[action]
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		title.add_theme_font_size_override("font_size", NAME_FONT_SIZE)
-		_add_filling(button, title, Vector4(ICON_WIDTH, 5, -24, -4))
+		# Name centred between the icon and the count column (kept free even without a count,
+		# so "Pohyb" lines up with the weapon names), both vertically centred on the card.
+		_add_filling(button, title, Vector4(ICON_WIDTH, TEXT_MARGIN, -(COUNT_WIDTH + CARD_PADDING), -TEXT_MARGIN))
 
 		var count := Label.new()
 		count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -90,9 +96,9 @@ func _ready() -> void:
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		count.add_theme_font_size_override("font_size", COUNT_FONT_SIZE)
-		_add_filling(button, count, Vector4(0, 20, -14, -2))
+		_add_filling(button, count, Vector4(0, TEXT_MARGIN, -CARD_PADDING, -TEXT_MARGIN))
 		count.anchor_left = 1.0
-		count.offset_left = -COUNT_WIDTH - 14
+		count.offset_left = -COUNT_WIDTH - CARD_PADDING
 
 		add_child(button)
 		_buttons[action] = button

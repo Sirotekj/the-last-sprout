@@ -69,9 +69,9 @@ script = ExtResource("2_board")
 
 [node name="ActionPanel" type="VBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 536.0
+offset_left = 532.0
 offset_top = 84.0
-offset_right = 776.0
+offset_right = 788.0
 offset_bottom = 424.0
 theme_override_constants/separation = 10
 script = ExtResource("3_panel")

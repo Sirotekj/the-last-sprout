@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/graphics/ui/button_frame.png" id="1_button"]
 [ext_resource type="Texture2D" path="res://assets/graphics/ui/card_frame.png" id="2_card"]
+[ext_resource type="FontFile" path="res://assets/fonts/Pangolin-Regular.ttf" id="3_font"]
 
 [sub_resource type="StyleBoxTexture" id="button_normal"]
 content_margin_left = 14.0
@@ -100,6 +101,7 @@ texture = ExtResource("1_button")
 modulate_color = Color(1, 1, 1, 0.35)
 
 [resource]
+default_font = ExtResource("3_font")
 Button/colors/font_color = Color(0.13, 0.11, 0.09, 1)
 Button/colors/font_disabled_color = Color(0.13, 0.11, 0.09, 0.4)
 Button/colors/font_focus_color = Color(0.13, 0.11, 0.09, 1)

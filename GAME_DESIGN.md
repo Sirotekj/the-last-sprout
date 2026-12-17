@@ -260,7 +260,7 @@ a autorovi hry k tvorbě kampaně.
 
 ## 12. Grafika
 
-Kreslený styl, černé linky na papíře. Potřebné assety:
+Kreslený styl, černé linky na papíře. Písmo **Pangolin** (ručně psané, lehce kostrbaté, s českou diakritikou; licence OFL, `assets/fonts/`) nastavené jako výchozí v tématu `game_theme.tres`, takže ho používají všechny obrazovky i čísla na ploše. Potřebné assety:
 
 - pozadí s texturou papíru, rámy tlačítek a karet,
 - bojovník,

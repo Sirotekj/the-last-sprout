@@ -42,7 +42,8 @@ zůstává neprůhledný (postava zakryje mřížku). Rámečky: průhledné je 
 | `characters/sprout_wilted.png` | Sprouts_faze.png, uvadlý (ležící) výhonek, 1602,478 529×214; měřítko 0,1518 → 80×32 | 108×108 | finální kresba |
 | `menu/menu_sprouts.png` | celý inspirace/Sprouts_menu.png (1024×1536, kopie kresby uživatele) zmenšený na 500×750, papír → průhlednost; skript `menu_art.gd` | 500×750 | finální |
 | `menu/menu_fighter.png` | celý inspirace/Man.png zmenšený na 500×750, papír → průhlednost; skript `menu_art.gd` | 500×750 | finální |
-| `ui/game_theme.tres` | téma hry: rámečky tlačítek a karet (StyleBoxTexture), tmavé písmo, panel dialogu | – | finální (ladit podle nových assetů) |
+| `ui/game_theme.tres` | téma hry: písmo Pangolin (výchozí pro všechny obrazovky), rámečky tlačítek a karet (StyleBoxTexture), tmavé písmo, panel dialogu | – | finální (ladit podle nových assetů) |
+| `../fonts/Pangolin-Regular.ttf` | Google Fonts (github.com/google/fonts, ofl/pangolin), licence SIL OFL 1.1 v `assets/fonts/OFL.txt` | – | finální |
 
 ## Použití ve hře
 - `scenes/game/game.tscn`: pozadí `TextureRect` s `paper.jpg`, téma `game_theme.tres` na kořeni.
@@ -60,4 +61,3 @@ zůstává neprůhledný (postava zakryje mřížku). Rámečky: průhledné je 
 - Bojovník nakreslený přímo pro pole 108×108 (výřez z Draftu má jen ~120×175 px). Fáze výhonku
   (`sprout_1/2/3/wilted.png`) jsou hotové, ale hra je zatím nepoužívá (kreslí `sprout.png`).
 - Papír bez obsahu v 1600×1200 (teď je střed papíru generovaný šumem).
-- Písmo: ručně psané s českou diakritikou (např. Caveat nebo Patrick Hand, obě OFL) – nestaženo.

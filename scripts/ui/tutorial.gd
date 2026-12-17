@@ -16,7 +16,7 @@ const BUTTON_SIZE := Vector2(220, 50)
 const BUTTON_FONT_SIZE := 20
 const SCORE_FONT_SIZE := 24
 const SCORE_MARGIN := 12
-const CARDS_WIDTH := 240.0
+const CARDS_WIDTH := 256.0
 ## Example ammo shown on the weapon cards (step 4).
 const EXAMPLE_AMMO := {
 	GameState.AMMO_MACHINE_GUN: 12,

@@ -46,6 +46,7 @@ Podle návrhu `inspirace/Draft.png`. Rozměry jsou orientační a doladí se př
 │ │                           │   │──────────────────────│ │
 │ │                           │   │ Zničené výhonky: 0   │ │
 │ └───────────────────────────┘   │ Tah: 1               │ │
+│                                 │ Zničené celkem: 0    │ │
 │                                 └──────────────────────┘ │
 └──────────────────────────────────────────────────────────┘
 ```
@@ -54,7 +55,8 @@ Podle návrhu `inspirace/Draft.png`. Rozměry jsou orientační a doladí se př
 - **Hrací plocha vlevo:** 9×9 polí po 54 px.
 - **Panel vpravo:** 5 karet (Pohyb, Pistole, Kulomet, Plamenomet, Granáty). U zbraní je
   zbývající počet použití, u pistole „∞“. Vybraná karta je zvýrazněná, karta s počtem 0
-  je zašedlá. Pod kartami je „Zničené výhonky“ (počítadlo) a číslo tahu.
+  je zašedlá. Pod kartami je „Zničené výhonky“ (počítadlo levelu), číslo tahu
+  a „Zničené celkem“ (jen v kampani, viz kap. 8).
 - **Vzhled:** kreslený styl na pozadí se strukturou papíru (inspirace: `inspirace/Draft.png`,
   `inspirace/Man.png`, `inspirace/Sprout.png`).
 
@@ -163,6 +165,13 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
   - Ukončit hru vrátí hráče do hlavního menu (u levelu spuštěného z editoru zpět do editoru).
 - **Výhra levelu, výhra hry, prohra:** dialog s nabídkou dalšího kroku
   (Další level / Hrát znovu / Ukončit hru).
+- **Zničené celkem** (jen v kampani, u vlastních levelů a zkoušení z editoru se nezobrazuje):
+  součet zničených výhonků ze všech dokončených levelů kampaně + zničené v aktuálním
+  levelu, takže roste průběžně.
+  - Další level přičte k součtu dokončených levelů výsledek právě vyhraného levelu.
+  - Hrát znovu zahodí aktuální pokus: počet klesne zpět na součet dokončených levelů.
+  - Nová hra (i nová hra od Levelu 1 po výhře celé hry) začíná od 0.
+  - Výhonky zaniklé přelidněním se nepočítají (stejně jako u „Zničené výhonky“).
 - **Editor:** viz kap. 11.
 
 ## 9. Ukládání
@@ -171,7 +180,9 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
 - Hráč ukládá ručně volbou **Uložit** v menu ve hře; uložení přepíše předchozí.
 - Ukládá se: odkud level je (číslo levelu kampaně nebo soubor vlastního levelu),
   pozice a počty všech výhonků, pozice bojovníka, zbývající použití kulometu,
-  plamenometu a granátů, počet zničených výhonků a číslo tahu.
+  plamenometu a granátů, počet zničených výhonků a číslo tahu a u kampaně součet
+  zničených výhonků z dokončených levelů (`source.campaign_kills`; ve starších uložených
+  hrách chybí a bere se jako 0).
 - Uloženou hru načte volba **Pokračovat** v hlavním menu.
 
 ## 10. Formát levelu (JSON)

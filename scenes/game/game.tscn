@@ -103,6 +103,15 @@ offset_bottom = 534.0
 theme_override_font_sizes/font_size = 24
 text = "TURN"
 
+[node name="TotalKillsLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 540.0
+offset_right = 776.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 24
+text = "TOTAL_KILLS"
+
 [node name="Overlay" type="Control" parent="."]
 visible = false
 layout_mode = 1

@@ -20,6 +20,7 @@ const FIRST_LEVEL := 1
 @onready var _panel: ActionPanel = $ActionPanel
 @onready var _kills_label: Label = $KillsLabel
 @onready var _turn_label: Label = $TurnLabel
+@onready var _total_kills_label: Label = $TotalKillsLabel
 @onready var _overlay: Control = $Overlay
 @onready var _message: Label = $Overlay/Dialog/Box/Message
 @onready var _continue_button: Button = $Overlay/Dialog/Box/ContinueButton
@@ -56,7 +57,7 @@ func _ready() -> void:
 		# Scene started directly from the Godot editor: play the first campaign level.
 		var first := LevelLoader.load_level(FIRST_LEVEL)
 		request = {"state": first, "start": first.duplicate_state() if first != null else null,
-			"source": {"type": App.SOURCE_CAMPAIGN, "level": FIRST_LEVEL}}
+			"source": Campaign.source_for(FIRST_LEVEL)}
 	_source = request["source"]
 	_start = request["start"]
 	_begin(request["state"])
@@ -146,6 +147,8 @@ func _refresh() -> void:
 		_title.text = tr("EDITOR_UNTITLED")
 	_kills_label.text = tr("KILLS") % _state.kills
 	_turn_label.text = tr("TURN") % _state.turn
+	_total_kills_label.visible = Campaign.is_campaign(_source)
+	_total_kills_label.text = tr("TOTAL_KILLS") % Campaign.total_kills(_source, _state)
 	_board.state = _state
 	_board.action = _selected
 	_board.interactive = not _game_over and not _busy
@@ -178,7 +181,7 @@ func _on_save_pressed() -> void:
 
 
 func _on_next_pressed() -> void:
-	App.start_campaign(_campaign_level() + 1)
+	App.start_campaign(_campaign_level() + 1, Campaign.next_source(_source, _state))
 
 
 func _on_restart_pressed() -> void:

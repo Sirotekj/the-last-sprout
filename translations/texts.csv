@@ -6,6 +6,7 @@ ACTION_FLAMETHROWER,Plamenomet
 ACTION_GRENADE,Granáty
 KILLS,Zničené výhonky: %d
 TURN,Tah: %d
+TOTAL_KILLS,Zničené celkem: %d
 LEVEL_TITLE,Level %d
 BTN_MENU,Menu
 BTN_ABOUT,O hře

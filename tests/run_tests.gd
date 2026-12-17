@@ -19,6 +19,7 @@ func _init() -> void:
 	_test_level_loading()
 	_test_serialization()
 	_test_save_game()
+	_test_campaign_kills()
 	_test_custom_levels()
 	_test_editor_rules()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -312,7 +313,27 @@ func _test_save_game() -> void:
 		_check(loaded.get_ammo(GameState.AMMO_GRENADE) == 1, "save: ammo restored")
 		_check(loaded_start.get_count(Vector2i(1, 1)) == 2 and loaded_start.player == Vector2i(4, 4), "save: start of level restored")
 		_check(saved["source"].get("type") == "campaign" and int(saved["source"].get("level")) == 2, "save: source restored")
+		_check(Campaign.completed_kills(saved["source"]) == 0, "save: old save without campaign kills gives 0")
+	_check(SaveGame.save(state, start, Campaign.source_for(3, 17), TEST_SAVE) == OK, "save: campaign written")
+	var campaign := SaveGame.load_game(TEST_SAVE)
+	_check(not campaign.is_empty() and Campaign.completed_kills(campaign["source"]) == 17,
+		"save: campaign kills restored")
 	_remove(TEST_SAVE)
+
+
+func _test_campaign_kills() -> void:
+	var state := _state(Vector2i(4, 4))
+	var first := Campaign.source_for(1)
+	_check(Campaign.is_campaign(first) and Campaign.completed_kills(first) == 0, "campaign: new game starts at 0")
+	state.kills = 7
+	_check(Campaign.total_kills(first, state) == 7, "campaign: total includes the current level")
+	var second := Campaign.next_source(first, state)
+	_check(int(second["level"]) == 2 and Campaign.completed_kills(second) == 7, "campaign: next level keeps the won level")
+	var retry := _state(Vector2i(4, 4))
+	retry.kills = 3
+	_check(Campaign.total_kills(second, retry) == 10, "campaign: completed levels + current attempt")
+	_check(Campaign.completed_kills(second) == 7, "campaign: a new attempt starts from the completed levels")
+	_check(not Campaign.is_campaign({"type": "custom", "path": "x"}), "campaign: custom level is not campaign")
 
 
 func _test_custom_levels() -> void:

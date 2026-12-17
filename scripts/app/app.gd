@@ -12,7 +12,7 @@ const SOURCE_CUSTOM := "custom"
 const SOURCE_EDITOR := "editor"
 
 ## What the game screen plays: {"state": GameState, "start": GameState, "source": Dictionary}.
-## `source` is {"type": "campaign", "level": N}, {"type": "custom", "path": ...}
+## `source` is {"type": "campaign", "level": N, "campaign_kills": K}, {"type": "custom", "path": ...}
 ## or {"type": "editor"} (test play from the editor).
 var game_request: Dictionary = {}
 
@@ -48,8 +48,11 @@ func open_editor() -> void:
 	change_screen(EDITOR_SCENE)
 
 
-func start_campaign(level: int) -> void:
-	_play(LevelLoader.load_level(level), {"type": SOURCE_CAMPAIGN, "level": level})
+## Starts campaign level `level`; `source` defaults to a new game (no kills so far).
+func start_campaign(level: int, source: Dictionary = {}) -> void:
+	if source.is_empty():
+		source = Campaign.source_for(level)
+	_play(LevelLoader.load_level(level), source)
 
 
 func continue_saved() -> void:

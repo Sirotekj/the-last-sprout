@@ -33,3 +33,15 @@ static func load_game(path: String = PATH) -> Dictionary:
 		"start": GameState.from_dict(start_data),
 		"source": source if source is Dictionary else {},
 	}
+
+
+static func delete(path: String = PATH) -> Error:
+	if not FileAccess.file_exists(path):
+		return OK
+	return DirAccess.remove_absolute(path)
+
+
+## True when the saved game is from "Moje kampaň" (it is deleted when that campaign changes).
+static func is_my_campaign(path: String = PATH) -> bool:
+	var saved := load_game(path)
+	return not saved.is_empty() and Campaign.is_my_campaign(saved["source"])

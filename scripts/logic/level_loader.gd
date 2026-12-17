@@ -69,15 +69,6 @@ static func campaign_numbers() -> Array[int]:
 	return result
 
 
-static func next_campaign_number() -> int:
-	var numbers := campaign_numbers()
-	return 1 if numbers.is_empty() else numbers.back() + 1
-
-
-static func save_campaign(data: Dictionary, number: int) -> Error:
-	return write_json(level_path(number), data)
-
-
 ## Paths of the player's own levels, sorted by file name.
 static func list_custom(dir: String = CUSTOM_DIR) -> Array[String]:
 	var result: Array[String] = []

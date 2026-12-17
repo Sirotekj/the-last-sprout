@@ -57,9 +57,10 @@ func _ready() -> void:
 	var request: Dictionary = App.game_request
 	if request.is_empty():
 		# Scene started directly from the Godot editor: play the first campaign level.
-		var first := LevelLoader.load_level(FIRST_LEVEL)
+		var source := Campaign.source_for(FIRST_LEVEL)
+		var first := Campaign.load_level(source)
 		request = {"state": first, "start": first.duplicate_state() if first != null else null,
-			"source": Campaign.source_for(FIRST_LEVEL)}
+			"source": source}
 	_source = request["source"]
 	_start = request["start"]
 	_begin(request["state"])
@@ -81,10 +82,9 @@ func _begin(state: GameState) -> void:
 	_refresh()
 
 
+## Number of the played level in its campaign (official or "Moje kampaň"), 0 otherwise.
 func _campaign_level() -> int:
-	if _source.get("type") == App.SOURCE_CAMPAIGN:
-		return int(_source.get("level", 0))
-	return 0
+	return Campaign.level_number(_source)
 
 
 func _on_action_selected(action: int) -> void:
@@ -109,7 +109,7 @@ func _on_cell_clicked(cell: Vector2i, cursor: Vector2) -> void:
 		await _board.play_wilt(_emptied_cells(before, _state))
 	if Rules.is_won(_state):
 		var level := _campaign_level()
-		var has_next := level > 0 and LevelLoader.level_exists(level + 1)
+		var has_next := level > 0 and Campaign.level_exists(Campaign.next_source(_source, _state))
 		_busy = false
 		_end_game(Dialog.LEVEL_WON if has_next else Dialog.GAME_WON)
 		_refresh()
@@ -144,12 +144,12 @@ func _end_game(dialog: int) -> void:
 
 func _refresh() -> void:
 	var level := _campaign_level()
-	if level > 0:
+	if level > 0 and not Campaign.is_my_campaign(_source):
 		_title.text = tr("LEVEL_TITLE") % level
 	elif _state.level_name.strip_edges() != "":
 		_title.text = _state.level_name
 	else:
-		_title.text = tr("EDITOR_UNTITLED")
+		_title.text = tr("MY_LEVEL_DEFAULT") % level if level > 0 else tr("EDITOR_UNTITLED")
 	_kills_label.text = tr("KILLS") % _state.kills
 	_turn_label.text = tr("TURN") % _state.turn
 	_total_kills_label.visible = Campaign.is_campaign(_source)
@@ -197,13 +197,13 @@ func _on_save_pressed() -> void:
 
 
 func _on_next_pressed() -> void:
-	App.start_campaign(_campaign_level() + 1, Campaign.next_source(_source, _state))
+	App.start_campaign(Campaign.next_source(_source, _state))
 
 
 func _on_restart_pressed() -> void:
 	var level := _campaign_level()
 	if _dialog == Dialog.GAME_WON and level > 0:
-		App.start_campaign(FIRST_LEVEL)
+		App.start_campaign(Campaign.first_source(_source))
 	elif _start != null:
 		_begin(_start.duplicate_state())
 

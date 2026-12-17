@@ -73,6 +73,15 @@ offset_right = 776.0
 offset_bottom = 580.0
 theme_override_constants/separation = 6
 
+[node name="LevelPicker" type="Button" parent="Panel"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+auto_translate_mode = 2
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 17
+text_overrun_behavior = 3
+
 [node name="Tools" type="HBoxContainer" parent="Panel"]
 layout_mode = 2
 theme_override_constants/separation = 4
@@ -284,15 +293,6 @@ theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 17
 text = "BTN_NEW"
 
-[node name="LoadButton" type="Button" parent="Panel/Buttons"]
-custom_minimum_size = Vector2(0, 38)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"SmallButton"
-theme_override_font_sizes/font_size = 17
-text = "BTN_LOAD"
-
 [node name="SaveButton" type="Button" parent="Panel/Buttons"]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
@@ -302,23 +302,14 @@ theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 17
 text = "BTN_SAVE"
 
-[node name="PlayButton" type="Button" parent="Panel/Buttons"]
+[node name="PlayButton" type="Button" parent="Panel"]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 17
-text = "BTN_PLAY"
-
-[node name="SaveCampaignButton" type="Button" parent="Panel"]
-custom_minimum_size = Vector2(0, 38)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"SmallButton"
-theme_override_font_sizes/font_size = 17
-text = "BTN_SAVE_CAMPAIGN"
+text = "BTN_TRY"
 
 [node name="Status" type="Label" parent="Panel"]
 custom_minimum_size = Vector2(0, 40)
@@ -366,7 +357,7 @@ theme_override_constants/separation = 10
 [node name="Title" type="Label" parent="Overlay/Dialog/Box"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "EDITOR_LOAD_TITLE"
+text = "EDITOR_LEVELS_TITLE"
 horizontal_alignment = 1
 
 [node name="Scroll" type="ScrollContainer" parent="Overlay/Dialog/Box"]

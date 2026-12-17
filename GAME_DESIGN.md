@@ -154,25 +154,30 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
 
 - **Hlavní menu:**
   - nahoře nadpis „Poslední výhonek“, uprostřed pod sebou tlačítka
-    **Nová hra | Pokračovat | O hře | Editor | Vypnout**,
+    **Nová hra | Pokračovat | Editor | Moje kampaň | O hře | Vypnout**,
   - vlevo od nabídky obrázek výhonků (`inspirace/Sprout.png`), vpravo bojovník
     (`inspirace/Man.png`),
   - Nová hra spustí Level 1, Pokračovat načte uloženou hru (bez ní je zašedlé),
     při úplně první Nové hře se nad Levelem 1 zobrazí Nápověda (viz níže),
-    Editor otevře editor levelů, Vypnout ukončí program,
+    Editor otevře editor levelů, Moje kampaň spustí 1. level Mojí kampaně (bez levelů
+    je zašedlá, viz kap. 11), Vypnout ukončí program,
   - O hře je zatím zašedlé (pravidla a ovládání se doplní později).
 - **Hra:** obrazovka podle kap. 3.
   - **Menu ve hře:** Pokračovat, Uložit, Nápověda, Hrát znovu, Ukončit hru.
     Nápověda zavře menu a spustí návod; po posledním „OK“ se hráč vrátí do hry.
-  - Ukončit hru vrátí hráče do hlavního menu (u levelu spuštěného z editoru zpět do editoru).
+  - Ukončit hru vrátí hráče do hlavního menu (u levelu zkoušeného z editoru zpět do editoru).
 - **Výhra levelu, výhra hry, prohra:** dialog s nabídkou dalšího kroku
   (Další level / Hrát znovu / Ukončit hru).
-- **Zničené celkem** (jen v kampani, u vlastních levelů a zkoušení z editoru se nezobrazuje):
-  součet zničených výhonků ze všech dokončených levelů kampaně + zničené v aktuálním
+- **Dvě kampaně:** oficiální kampaň (Nová hra, levely `levels/`) a **Moje kampaň**
+  (levely, které hráč vytvořil v editoru). Jsou oddělené, hrají se stejně (Další level vede
+  na další level téže kampaně) a každá má své „Zničené celkem“ (později i vlastní tabulku
+  top ten). Nadpis: u oficiální kampaně „Level N“, u Mojí kampaně název levelu.
+- **Zničené celkem** (v obou kampaních, při zkoušení levelu z editoru se nezobrazuje):
+  součet zničených výhonků ze všech dokončených levelů dané kampaně + zničené v aktuálním
   levelu, takže roste průběžně.
   - Další level přičte k součtu dokončených levelů výsledek právě vyhraného levelu.
   - Hrát znovu zahodí aktuální pokus: počet klesne zpět na součet dokončených levelů.
-  - Nová hra (i nová hra od Levelu 1 po výhře celé hry) začíná od 0.
+  - Nová hra a Moje kampaň (i nové hraní od 1. levelu po výhře celé kampaně) začínají od 0.
   - Výhonky zaniklé přelidněním se nepočítají (stejně jako u „Zničené výhonky“).
 - **Editor:** viz kap. 11.
 
@@ -201,20 +206,25 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
 - Jedna ukládací pozice: `user://save.json`.
 - Nastavení programu (zatím jen příznak `tutorial_seen`): `user://settings.json`.
 - Hráč ukládá ručně volbou **Uložit** v menu ve hře; uložení přepíše předchozí.
-- Ukládá se: odkud level je (číslo levelu kampaně nebo soubor vlastního levelu),
+- Ukládá se: odkud level je (oficiální kampaň nebo Moje kampaň a číslo levelu),
   pozice a počty všech výhonků, pozice bojovníka, zbývající použití kulometu,
   plamenometu a granátů, počet zničených výhonků a číslo tahu a u kampaně součet
   zničených výhonků z dokončených levelů (`source.campaign_kills`; ve starších uložených
   hrách chybí a bere se jako 0).
 - Uloženou hru načte volba **Pokračovat** v hlavním menu.
+- Když hráč v editoru změní Moji kampaň (uloží nebo smaže level) a uložená hra je
+  z Mojí kampaně, uložená hra se smaže (dotaz před změnou na to upozorní).
 
 ## 10. Formát levelu (JSON)
 
 - **Kampaň:** složka `levels/`, soubory `level_01.json`, `level_02.json` atd.
   Pořadí levelů určuje číslo v názvu. Je součástí hry a hráč ji nemění.
-- **Vlastní levely** hráče z editoru: `user://levels/<název>.json` (uživatelská složka
-  Godotu). Název souboru vznikne z názvu levelu (bez diakritiky, malá písmena,
-  podtržítka), při shodě se přidá číslo.
+- **Moje kampaň** (levely hráče z editoru): soubory `user://levels/<název>.json`
+  (uživatelská složka Godotu). Název souboru vznikne z názvu levelu (bez diakritiky, malá
+  písmena, podtržítka), při shodě se přidá číslo. Pořadí levelů je v
+  `user://my_campaign.json` (`{"levels": ["soubor.json", ...]}`). Soubory ve složce, které
+  v pořadí chybí (např. vlastní levely ze starší verze), se přidají na konec podle názvu
+  souboru; záznamy bez souboru se vynechají.
 
 ```json
 {
@@ -236,27 +246,37 @@ na poli s výhonky, munice ≥ 0. Editor navíc nedovolí uložit level bez výh
 
 ## 11. Editor levelů
 
-Součást hry, otevírá se z hlavního menu. Slouží hráči k tvorbě vlastních levelů
-a autorovi hry k tvorbě kampaně.
+Součást hry, otevírá se z hlavního menu. Slouží hráči k tvorbě levelů **Mojí kampaně**.
+Oficiální kampaň v editoru nejde otevřít ani do ní přidávat (její levely se upravují přímo
+v souborech `levels/`).
 
 - Vlevo stejná plocha 9×9 jako ve hře, vpravo panel.
+- **Výběr levelu** (nahoře v panelu, nad nástroji): tlačítko s názvem otevřeného levelu
+  („Nový level“, dokud není uložený). Otevře okno se seznamem levelů Mojí kampaně v pořadí;
+  u každého je **Upravit** (otevře ho v editoru) a **Smazat** (po potvrzení; nejde vrátit,
+  ostatní se posunou). Bez levelů je výběr zašedlý a hráč tvoří nový. Smazání právě
+  otevřeného levelu přepne editor na nový level.
 - **Nástroje:**
   - **Bojovník:** klik přesune bojovníka na pole (výhonky na tom poli zmizí).
     Na ploše je vždy právě jeden bojovník.
   - **Výhonek:** klik nastaví na poli zvolený počet 1–9 (volba − / +); na bojovníka nejde.
   - **Guma:** klik pole vyprázdní. Pravé tlačítko myši maže s jakýmkoli nástrojem.
-- **Munice:** počty kulometu, plamenometu a granátů (− / +, 0–99).
+- **Munice:** počty kulometu, plamenometu a granátů (− / +, 0–99), u nového levelu 0.
 - **Název levelu:** píše se z klávesnice (jediné místo ve hře s klávesnicí).
 - **Tlačítka:**
-  - **Nový:** prázdná plocha, bojovník uprostřed.
-  - **Načíst:** seznam levelů kampaně a vlastních levelů.
-  - **Uložit:** uloží jako vlastní level (`user://levels/`). Načtený vlastní level přepíše.
-  - **Uložit do kampaně:** jen při spuštění z Godotu (vývoj). Načtený level kampaně
-    přepíše, jinak uloží jako další číslo v `levels/`.
-  - **Hrát:** spustí právě upravovaný stav ve hře (i neuložený); Ukončit hru vrátí
-    do editoru se stejným stavem.
+  - **Nový:** editor se vynuluje: prázdná plocha, bojovník uprostřed, bez názvu, počet
+    výhonků 1, munice 0, nahoře ve výběru „Nový level“.
+  - **Uložit:** otevřený level přepíše, nový level přidá na konec Mojí kampaně. Po uložení
+    se editor vždy vynuluje jako u Nový. Bez názvu dostane level název
+    „Můj level N“ (N = jeho pořadí).
+  - **Vyzkoušet:** spustí právě upravovaný stav ve hře (i neuložený); Ukončit hru vrátí
+    do editoru se stejným stavem. Výsledek se nikam nepočítá (ani Zničené celkem).
   - **Menu:** návrat do hlavního menu.
-- Kontrola před uložením a hraním: aspoň jeden výhonek a platná data podle kap. 10.
+- Kontrola před uložením a zkoušením: aspoň jeden výhonek a platná data podle kap. 10.
+- **Neuložené změny:** Nový, Upravit jiný level a Menu se při neuložených změnách nejdřív
+  zeptají „Neuložené změny se ztratí. Pokračovat?“.
+- **Uložená hra:** když je uložená hra z Mojí kampaně, Uložit a Smazat se nejdřív zeptají
+  a upozorní, že se uložená hra smaže (kap. 9); po potvrzení se smaže.
 
 ## 12. Grafika
 

@@ -22,6 +22,7 @@ func _init() -> void:
 	_test_campaign_kills()
 	_test_settings()
 	_test_custom_levels()
+	_test_my_campaign()
 	_test_editor_rules()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -319,6 +320,12 @@ func _test_save_game() -> void:
 	var campaign := SaveGame.load_game(TEST_SAVE)
 	_check(not campaign.is_empty() and Campaign.completed_kills(campaign["source"]) == 17,
 		"save: campaign kills restored")
+	_check(not SaveGame.is_my_campaign(TEST_SAVE), "save: official campaign is not my campaign")
+	_check(SaveGame.save(state, start, Campaign.source_for(2, 5, Campaign.MY_TYPE), TEST_SAVE) == OK,
+		"save: my campaign written")
+	_check(SaveGame.is_my_campaign(TEST_SAVE), "save: my campaign recognised")
+	_check(SaveGame.delete(TEST_SAVE) == OK and not SaveGame.exists(TEST_SAVE), "save: deleted")
+	_check(SaveGame.delete(TEST_SAVE) == OK, "save: deleting nothing is fine")
 	_remove(TEST_SAVE)
 
 
@@ -346,6 +353,18 @@ func _test_campaign_kills() -> void:
 	_check(Campaign.total_kills(second, retry) == 10, "campaign: completed levels + current attempt")
 	_check(Campaign.completed_kills(second) == 7, "campaign: a new attempt starts from the completed levels")
 	_check(not Campaign.is_campaign({"type": "custom", "path": "x"}), "campaign: custom level is not campaign")
+	_check(not Campaign.is_campaign({"type": "editor"}), "campaign: editor try-out is not campaign")
+	var mine := Campaign.source_for(1, 0, Campaign.MY_TYPE)
+	_check(Campaign.is_campaign(mine) and Campaign.is_my_campaign(mine), "campaign: my campaign is a campaign")
+	_check(not Campaign.is_my_campaign(first), "campaign: official is not my campaign")
+	var mine_next := Campaign.next_source(mine, state)
+	_check(Campaign.is_my_campaign(mine_next) and Campaign.level_number(mine_next) == 2 and Campaign.completed_kills(mine_next) == 7,
+		"campaign: next level stays in my campaign")
+	var restart := Campaign.first_source(mine_next)
+	_check(Campaign.is_my_campaign(restart) and Campaign.level_number(restart) == 1 and Campaign.completed_kills(restart) == 0,
+		"campaign: replay from the first level of the same campaign")
+	_check(Campaign.level_exists(Campaign.source_for(1)) and Campaign.load_level(Campaign.source_for(1)) != null,
+		"campaign: official level 1 loads")
 
 
 func _test_custom_levels() -> void:
@@ -366,13 +385,50 @@ func _test_custom_levels() -> void:
 	_check(loaded != null and loaded.get_count(Vector2i(0, 0)) == 5, "custom: loads the overwritten level")
 	_check(loaded != null and loaded.level_name == "Žlutý kůň", "custom: name kept")
 	_check(not state.to_level_dict().has("kills"), "custom: level data has no game progress")
-	_check(LevelLoader.next_campaign_number() == LevelLoader.campaign_numbers().back() + 1, "campaign: next number")
 	_clear_dir(TEST_LEVELS)
+
+
+const TEST_INDEX := "user://test_my_campaign.json"
+
+
+func _test_my_campaign() -> void:
+	_clear_dir(TEST_LEVELS)
+	_remove(TEST_INDEX)
+	_check(MyCampaign.count(TEST_LEVELS, TEST_INDEX) == 0, "my campaign: empty")
+	_check(MyCampaign.load_level(1, TEST_LEVELS, TEST_INDEX) == null, "my campaign: no level 1 yet")
+	var state := _state(Vector2i(4, 4))
+	state.set_count(Vector2i(0, 0), 1)
+	# An own level from an older version (no order file yet) joins the campaign.
+	state.level_name = "Zebra"
+	var old := LevelLoader.save_custom(state.to_level_dict(), "", TEST_LEVELS)
+	_check(MyCampaign.paths(TEST_LEVELS, TEST_INDEX) == [old], "my campaign: older own level is included")
+	state.level_name = "Antilopa"
+	var second := MyCampaign.add(state.to_level_dict(), TEST_LEVELS, TEST_INDEX)
+	state.level_name = "Bizon"
+	var third := MyCampaign.add(state.to_level_dict(), TEST_LEVELS, TEST_INDEX)
+	_check(MyCampaign.paths(TEST_LEVELS, TEST_INDEX) == [old, second, third], "my campaign: new levels go to the end")
+	_check(MyCampaign.number_of(third, TEST_LEVELS, TEST_INDEX) == 3, "my campaign: number of a level")
+	var loaded := MyCampaign.load_level(2, TEST_LEVELS, TEST_INDEX)
+	_check(loaded != null and loaded.level_name == "Antilopa", "my campaign: loads by number")
+	state.level_name = "Antilopa 2"
+	state.set_count(Vector2i(0, 0), 6)
+	_check(MyCampaign.update(second, state.to_level_dict(), TEST_LEVELS, TEST_INDEX) == second, "my campaign: update keeps the file")
+	_check(MyCampaign.number_of(second, TEST_LEVELS, TEST_INDEX) == 2, "my campaign: update keeps the order")
+	loaded = MyCampaign.load_level(2, TEST_LEVELS, TEST_INDEX)
+	_check(loaded != null and loaded.get_count(Vector2i(0, 0)) == 6, "my campaign: updated level")
+	_check(MyCampaign.remove(old, TEST_LEVELS, TEST_INDEX) == OK, "my campaign: remove")
+	_check(not FileAccess.file_exists(old), "my campaign: removed file is gone")
+	_check(MyCampaign.paths(TEST_LEVELS, TEST_INDEX) == [second, third], "my campaign: others move up")
+	_check(not MyCampaign.level_exists(3, TEST_LEVELS, TEST_INDEX), "my campaign: no gap left")
+	_clear_dir(TEST_LEVELS)
+	_remove(TEST_INDEX)
 
 
 func _test_editor_rules() -> void:
 	var state := EditorRules.new_level()
 	_check(state.player == Vector2i(4, 4) and state.total_sprouts() == 0, "editor: new level")
+	_check(state.get_ammo(GameState.AMMO_MACHINE_GUN) == 0 and state.get_ammo(GameState.AMMO_FLAMETHROWER) == 0
+		and state.get_ammo(GameState.AMMO_GRENADE) == 0, "editor: new level has no ammo")
 	_check(EditorRules.check(state, false) == EditorRules.ERROR_NO_SPROUTS, "editor: needs a sprout")
 	_check(EditorRules.place_sprouts(state, Vector2i(2, 2), 12), "editor: place sprouts")
 	_check(state.get_count(Vector2i(2, 2)) == 9, "editor: count capped at 9")

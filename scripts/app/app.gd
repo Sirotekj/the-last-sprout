@@ -7,22 +7,20 @@ const GAME_SCENE := "res://scenes/game/game.tscn"
 const EDITOR_SCENE := "res://scenes/editor/editor.tscn"
 const FADE_TIME := 0.35
 
-const SOURCE_CAMPAIGN := "campaign"
-const SOURCE_CUSTOM := "custom"
 const SOURCE_EDITOR := "editor"
 
 ## What the game screen plays: {"state": GameState, "start": GameState, "source": Dictionary},
 ## optionally "tutorial": true to show the tutorial over it.
-## `source` is {"type": "campaign", "level": N, "campaign_kills": K}, {"type": "custom", "path": ...}
-## or {"type": "editor"} (test play from the editor).
+## `source` is a campaign source (Campaign.source_for: official or "Moje kampaň", level N,
+## kills so far) or {"type": "editor"} (trying a level out from the editor).
 var game_request: Dictionary = {}
 
 ## Level open in the editor; kept while test playing so the editor comes back unchanged.
 var editor_state: GameState = null
 ## File of the level open in the editor: own level path, or "" when not saved yet.
 var editor_custom_path: String = ""
-## Campaign number of the level open in the editor, 0 when it is not a campaign level.
-var editor_campaign_number: int = 0
+## Level data as last saved or opened in the editor, to notice unsaved changes.
+var editor_saved_data: Dictionary = {}
 
 var _fade: ColorRect
 var _busy: bool = false
@@ -51,14 +49,17 @@ func open_editor() -> void:
 
 ## "Nová hra": Level 1 from zero; the very first time with the tutorial.
 func new_game() -> void:
-	start_campaign(1, {}, not Settings.tutorial_seen())
+	start_campaign(Campaign.source_for(1), not Settings.tutorial_seen())
 
 
-## Starts campaign level `level`; `source` defaults to a new game (no kills so far).
-func start_campaign(level: int, source: Dictionary = {}, tutorial: bool = false) -> void:
-	if source.is_empty():
-		source = Campaign.source_for(level)
-	_play(LevelLoader.load_level(level), source, tutorial)
+## "Moje kampaň": its first level from zero.
+func start_my_campaign() -> void:
+	start_campaign(Campaign.source_for(1, 0, Campaign.MY_TYPE))
+
+
+## Starts the campaign level the source points to (Campaign.source_for).
+func start_campaign(source: Dictionary, tutorial: bool = false) -> void:
+	_play(Campaign.load_level(source), source, tutorial)
 
 
 func continue_saved() -> void:

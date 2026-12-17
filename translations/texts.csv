@@ -25,9 +25,6 @@ BTN_EDITOR,Editor
 BTN_EXIT,Vypnout
 BTN_SAVE,Uložit
 BTN_NEW,Nový
-BTN_LOAD,Načíst
-BTN_PLAY,Hrát
-BTN_SAVE_CAMPAIGN,Uložit do kampaně
 BTN_CANCEL,Zrušit
 MSG_SAVED,Hra uložena.
 MSG_SAVE_FAILED,Hru se nepodařilo uložit.
@@ -38,16 +35,12 @@ TOOL_SPROUT,Výhonek
 TOOL_ERASER,Guma
 EDITOR_COUNT,Počet výhonků
 EDITOR_NAME_PLACEHOLDER,Název levelu
-EDITOR_LOAD_TITLE,Načíst level
-EDITOR_CAMPAIGN_ITEM,Kampaň %d: %s
-EDITOR_CUSTOM_ITEM,Vlastní: %s
 EDITOR_NO_LEVELS,Žádné levely.
 EDITOR_ERR_NO_SPROUTS,Level musí mít aspoň jeden výhonek.
 EDITOR_ERR_NO_NAME,Nejdřív napiš název levelu.
 EDITOR_ERR_INVALID,Level není platný.
 EDITOR_ERR_WRITE,Level se nepodařilo uložit.
 EDITOR_SAVED,Uloženo: %s
-EDITOR_SAVED_CAMPAIGN,Uloženo do kampaně jako level %d.
 EDITOR_LOADED,Načteno: %s
 BTN_OK,OK
 BTN_HELP,Nápověda
@@ -59,3 +52,19 @@ TUTORIAL_5,"Toto jsou tví nepřátelé – nebezpečné masožravé rostliny. K
 TUTORIAL_6,"Množí se geometrickou řadou a když jich je na poli více než 9, rozšíří se do okolí."
 TUTORIAL_7,"Pokud je výhonků kolem sebe už moc, hynou."
 TUTORIAL_8,"Tady je tvé skóre za jednotlivý level a za všechny dohromady. Můžeš zde vidět i počet tahů. To je vše. Šťastný lov!"
+BTN_MY_CAMPAIGN,Moje kampaň
+BTN_TRY,Vyzkoušet
+BTN_EDIT,Upravit
+BTN_DELETE,Smazat
+BTN_YES,Ano
+BTN_NO,Ne
+MY_LEVEL_DEFAULT,Můj level %d
+EDITOR_NEW_LEVEL,Nový level
+EDITOR_PICK_ITEM,%d. %s
+EDITOR_LEVELS_TITLE,Moje kampaň
+EDITOR_CONFIRM_DISCARD,Neuložené změny se ztratí. Pokračovat?
+EDITOR_CONFIRM_SAVE,Uložit změny v Mojí kampani?
+EDITOR_CONFIRM_DELETE,Opravdu smazat level „%s“? Nejde to vrátit.
+EDITOR_SAVE_GAME_WARNING,Rozehraná uložená hra z Mojí kampaně se smaže.
+EDITOR_DELETED,Smazáno: %s
+EDITOR_ERR_DELETE,Level se nepodařilo smazat.

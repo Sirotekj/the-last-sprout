@@ -1,10 +1,11 @@
 extends Control
-## Main menu: New game | Continue | About | Editor | Quit (GAME_DESIGN.md, chapter 8).
+## Main menu: New game | Continue | Editor | My campaign | About | Quit (GAME_DESIGN.md, chapter 8).
 
 @onready var _new_game_button: Button = $Buttons/NewGameButton
 @onready var _continue_button: Button = $Buttons/ContinueButton
 @onready var _about_button: Button = $Buttons/AboutButton
 @onready var _editor_button: Button = $Buttons/EditorButton
+@onready var _my_campaign_button: Button = $Buttons/MyCampaignButton
 @onready var _exit_button: Button = $Buttons/ExitButton
 
 
@@ -14,6 +15,8 @@ func _ready() -> void:
 	_new_game_button.pressed.connect(App.new_game)
 	_continue_button.pressed.connect(App.continue_saved)
 	_editor_button.pressed.connect(App.open_editor)
+	_my_campaign_button.disabled = MyCampaign.count() == 0
+	_my_campaign_button.pressed.connect(App.start_my_campaign)
 	_exit_button.pressed.connect(_on_exit_pressed)
 
 

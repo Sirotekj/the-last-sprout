@@ -4,16 +4,16 @@ extends RefCounted
 
 const MAX_AMMO := 99
 const DEFAULT_AMMO := {
-	GameState.AMMO_MACHINE_GUN: 10,
-	GameState.AMMO_FLAMETHROWER: 5,
-	GameState.AMMO_GRENADE: 3,
+	GameState.AMMO_MACHINE_GUN: 0,
+	GameState.AMMO_FLAMETHROWER: 0,
+	GameState.AMMO_GRENADE: 0,
 }
 const ERROR_NO_SPROUTS := "EDITOR_ERR_NO_SPROUTS"
 const ERROR_NO_NAME := "EDITOR_ERR_NO_NAME"
 const ERROR_INVALID := "EDITOR_ERR_INVALID"
 
 
-## Empty board with the fighter in the center and default ammo.
+## Empty board with the fighter in the center and no ammo.
 static func new_level() -> GameState:
 	var state := GameState.new()
 	@warning_ignore("integer_division")

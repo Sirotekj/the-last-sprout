@@ -49,12 +49,12 @@ func open_editor() -> void:
 
 ## "Nová hra": Level 1 from zero; the very first time with the tutorial.
 func new_game() -> void:
-	start_campaign(Campaign.source_for(1), not Settings.tutorial_seen())
+	start_campaign(Campaign.new_run(), not Settings.tutorial_seen())
 
 
 ## "Moje kampaň": its first level from zero.
 func start_my_campaign() -> void:
-	start_campaign(Campaign.source_for(1, 0, Campaign.MY_TYPE))
+	start_campaign(Campaign.new_run(Campaign.MY_TYPE))
 
 
 ## Starts the campaign level the source points to (Campaign.source_for).

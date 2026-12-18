@@ -68,3 +68,16 @@ EDITOR_CONFIRM_DELETE,Opravdu smazat level „%s“? Nejde to vrátit.
 EDITOR_SAVE_GAME_WARNING,Rozehraná uložená hra z Mojí kampaně se smaže.
 EDITOR_DELETED,Smazáno: %s
 EDITOR_ERR_DELETE,Level se nepodařilo smazat.
+BTN_TOP_TEN,Top Ten
+NAME_TITLE,Tvoje jméno
+NAME_COUNTER,%d/%d
+TOP_TEN_TITLE,Top Ten – %s
+TOP_TEN_CAMPAIGN,Kampaň
+TOP_TEN_NAME,Jméno
+TOP_TEN_LEVEL,Level
+TOP_TEN_TURNS,Tahů
+TOP_TEN_POINTS,Bodů
+TOP_TEN_PLACE,%d.
+TOP_TEN_EMPTY,...
+TOP_TEN_LEVEL_OF,%d / %d
+EDITOR_TOP_TEN_WARNING,Změnou kampaně se mění podmínky pro Top Ten. Dosavadní výsledky zůstanou.

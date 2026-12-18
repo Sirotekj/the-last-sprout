@@ -26,6 +26,7 @@ const FIRST_LEVEL := 1
 @onready var _continue_button: Button = $Overlay/Dialog/Box/ContinueButton
 @onready var _save_button: Button = $Overlay/Dialog/Box/SaveButton
 @onready var _help_button: Button = $Overlay/Dialog/Box/HelpButton
+@onready var _top_ten_button: Button = $Overlay/Dialog/Box/TopTenButton
 @onready var _next_button: Button = $Overlay/Dialog/Box/NextButton
 @onready var _restart_button: Button = $Overlay/Dialog/Box/RestartButton
 @onready var _quit_button: Button = $Overlay/Dialog/Box/QuitButton
@@ -50,6 +51,7 @@ func _ready() -> void:
 	_continue_button.pressed.connect(_hide_dialog)
 	_save_button.pressed.connect(_on_save_pressed)
 	_help_button.pressed.connect(_on_help_pressed)
+	_top_ten_button.pressed.connect(_on_top_ten_pressed)
 	_next_button.pressed.connect(_on_next_pressed)
 	_restart_button.pressed.connect(_on_restart_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
@@ -111,6 +113,13 @@ func _on_cell_clicked(cell: Vector2i, cursor: Vector2) -> void:
 		var level := _campaign_level()
 		var has_next := level > 0 and Campaign.level_exists(Campaign.next_source(_source, _state))
 		_busy = false
+		if level > 0 and not has_next:
+			# The last level of a campaign: no "play again", straight to Top Ten.
+			_game_over = true
+			_selected = Rules.NONE
+			_refresh()
+			_finish_campaign()
+			return
 		_end_game(Dialog.LEVEL_WON if has_next else Dialog.GAME_WON)
 		_refresh()
 		return
@@ -172,6 +181,7 @@ func _show_dialog(dialog: int) -> void:
 	_continue_button.visible = dialog == Dialog.MENU
 	_save_button.visible = dialog == Dialog.MENU
 	_help_button.visible = dialog == Dialog.MENU
+	_top_ten_button.visible = dialog == Dialog.MENU and Campaign.is_campaign(_source)
 	_next_button.visible = dialog == Dialog.LEVEL_WON
 	_restart_button.visible = _start != null
 	_overlay.visible = true
@@ -201,15 +211,36 @@ func _on_next_pressed() -> void:
 
 
 func _on_restart_pressed() -> void:
-	var level := _campaign_level()
-	if _dialog == Dialog.GAME_WON and level > 0:
-		App.start_campaign(Campaign.first_source(_source))
-	elif _start != null:
+	if _start != null:
 		_begin(_start.duplicate_state())
 
 
 func _on_quit_pressed() -> void:
 	if _source.get("type") == App.SOURCE_EDITOR:
 		App.open_editor()
+	elif Campaign.is_campaign(_source) and _dialog != Dialog.LEVEL_ERROR:
+		_hide_dialog()
+		_finish_campaign()
 	else:
 		App.go_to_menu()
+
+
+## End of a campaign playthrough: sign in when the result makes it to Top Ten, show the
+## table and go to the main menu. A playthrough finished again only updates its entry.
+func _finish_campaign() -> void:
+	_busy = true
+	_board.interactive = false
+	var kind := str(_source.get("type"))
+	var entry := TopTen.entry_for(_source, _state, _game_over)
+	var table := TopTen.load_table(kind)
+	if TopTen.placement(table, entry) > 0 and TopTen.find_run(table, Campaign.run_id(_source)).is_empty():
+		entry["name"] = await NameDialog.ask(self)
+	var place := TopTen.submit(kind, entry)
+	await TopTenView.open(self, kind, place)
+	App.go_to_menu()
+
+
+func _on_top_ten_pressed() -> void:
+	_overlay.visible = false
+	await TopTenView.open(self, str(_source.get("type")))
+	_overlay.visible = true

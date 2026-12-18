@@ -132,9 +132,15 @@ func _confirm_discard() -> bool:
 	return await ConfirmDialog.ask(self, tr("EDITOR_CONFIRM_DISCARD"))
 
 
-## Text added to a question when the change would delete a saved game of "Moje kampaň".
-func _saved_game_warning() -> String:
-	return "\n" + tr("EDITOR_SAVE_GAME_WARNING") if SaveGame.is_my_campaign() else ""
+## Warnings added to a question about changing "Moje kampaň": its Top Ten has results,
+## or the change deletes a saved game of it. "" when there is nothing to warn about.
+func _change_warnings() -> String:
+	var text := ""
+	if TopTen.has_entries(Campaign.MY_TYPE):
+		text += "\n" + tr("EDITOR_TOP_TEN_WARNING")
+	if SaveGame.is_my_campaign():
+		text += "\n" + tr("EDITOR_SAVE_GAME_WARNING")
+	return text
 
 
 func _select_tool(tool: int) -> void:
@@ -197,7 +203,8 @@ func _on_save_pressed() -> void:
 		_set_status(tr(error))
 		return
 	var deletes_game := SaveGame.is_my_campaign()
-	if deletes_game and not await ConfirmDialog.ask(self, tr("EDITOR_CONFIRM_SAVE") + _saved_game_warning()):
+	var warnings := _change_warnings()
+	if warnings != "" and not await ConfirmDialog.ask(self, tr("EDITOR_CONFIRM_SAVE") + warnings):
 		return
 	var path := App.editor_custom_path
 	var number := MyCampaign.number_of(path) if path != "" else 0
@@ -289,7 +296,7 @@ func _on_edit_pressed(path: String) -> void:
 
 func _on_delete_pressed(path: String, number: int) -> void:
 	var level_name := _level_name(path, number)
-	var question := tr("EDITOR_CONFIRM_DELETE") % level_name + _saved_game_warning()
+	var question := tr("EDITOR_CONFIRM_DELETE") % level_name + _change_warnings()
 	if not await ConfirmDialog.ask(self, question):
 		return
 	var deletes_game := SaveGame.is_my_campaign()

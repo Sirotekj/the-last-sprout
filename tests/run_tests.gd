@@ -23,6 +23,7 @@ func _init() -> void:
 	_test_settings()
 	_test_custom_levels()
 	_test_my_campaign()
+	_test_top_ten()
 	_test_editor_rules()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -360,9 +361,19 @@ func _test_campaign_kills() -> void:
 	var mine_next := Campaign.next_source(mine, state)
 	_check(Campaign.is_my_campaign(mine_next) and Campaign.level_number(mine_next) == 2 and Campaign.completed_kills(mine_next) == 7,
 		"campaign: next level stays in my campaign")
-	var restart := Campaign.first_source(mine_next)
-	_check(Campaign.is_my_campaign(restart) and Campaign.level_number(restart) == 1 and Campaign.completed_kills(restart) == 0,
-		"campaign: replay from the first level of the same campaign")
+	var run := Campaign.new_run(Campaign.MY_TYPE)
+	_check(Campaign.is_my_campaign(run) and Campaign.level_number(run) == 1 and Campaign.completed_kills(run) == 0
+		and Campaign.run_id(run) != "", "campaign: new run starts at level 1 with an id")
+	# Turns: the current turn counts only once the level is over.
+	var played := _state(Vector2i(4, 4))
+	played.turn = 5
+	_check(Campaign.level_turns(played, false) == 4 and Campaign.level_turns(played, true) == 5, "campaign: level turns")
+	var next_run := Campaign.next_source(run, played)
+	_check(Campaign.completed_turns(next_run) == 5 and Campaign.run_id(next_run) == Campaign.run_id(run),
+		"campaign: next level keeps the turns and the run")
+	played.turn = 3
+	_check(Campaign.total_turns(next_run, played, false) == 7, "campaign: total turns = completed + current")
+	_check(Campaign.completed_turns({"type": "campaign", "level": 2}) == 0, "campaign: old saves have 0 turns")
 	_check(Campaign.level_exists(Campaign.source_for(1)) and Campaign.load_level(Campaign.source_for(1)) != null,
 		"campaign: official level 1 loads")
 
@@ -422,6 +433,48 @@ func _test_my_campaign() -> void:
 	_check(not MyCampaign.level_exists(3, TEST_LEVELS, TEST_INDEX), "my campaign: no gap left")
 	_clear_dir(TEST_LEVELS)
 	_remove(TEST_INDEX)
+
+
+const TEST_TOP_TEN := "user://test_top_ten.json"
+
+
+func _entry(points: int, turns: int, run: String, time: int, player_name: String = "") -> Dictionary:
+	return {"name": player_name, "level": 1, "levels": 0, "turns": turns, "points": points, "run": run, "time": time}
+
+
+func _test_top_ten() -> void:
+	_remove(TEST_TOP_TEN)
+	var kind := Campaign.TYPE
+	_check(TopTen.load_table(kind, TEST_TOP_TEN).is_empty(), "top ten: empty")
+	_check(TopTen.placement([], _entry(0, 5, "a", 1)) == 0, "top ten: 0 points never place")
+	_check(TopTen.placement([], _entry(1, 5, "a", 1)) == 1, "top ten: empty table has room")
+	for i in 10:
+		TopTen.submit(kind, _entry(10 + i * 10, 20, "r%d" % i, 100 + i, "HRAC%d" % i), TEST_TOP_TEN)
+	var table := TopTen.load_table(kind, TEST_TOP_TEN)
+	_check(table.size() == 10 and int(table[0]["points"]) == 100 and int(table[9]["points"]) == 10, "top ten: sorted by points")
+	_check(TopTen.placement(table, _entry(10, 20, "x", 999)) == 0, "top ten: same as the tenth does not place")
+	_check(TopTen.placement(table, _entry(10, 19, "x", 999)) == 10, "top ten: fewer turns beat the tenth")
+	_check(TopTen.placement(table, _entry(55, 20, "x", 999)) == 6, "top ten: place in the middle")
+	_check(TopTen.submit(kind, _entry(55, 20, "x", 999, "  ABCDEFGH "), TEST_TOP_TEN) == 6, "top ten: submitted")
+	table = TopTen.load_table(kind, TEST_TOP_TEN)
+	_check(table.size() == 10 and int(table[9]["points"]) == 20, "top ten: the last one drops out")
+	_check(str(table[5]["name"]) == "ABCDEF", "top ten: name trimmed to 6 characters")
+	# The same playthrough finished again updates its entry, keeping the name.
+	_check(not TopTen.find_run(table, "x").is_empty(), "top ten: run found")
+	_check(TopTen.submit(kind, _entry(95, 30, "x", 2000), TEST_TOP_TEN) == 2, "top ten: run updated")
+	table = TopTen.load_table(kind, TEST_TOP_TEN)
+	_check(table.size() == 10 and str(table[1]["name"]) == "ABCDEF", "top ten: one entry per run, name kept")
+	_check(TopTen.load_table(Campaign.MY_TYPE, TEST_TOP_TEN).is_empty(), "top ten: tables are separate")
+	_check(TopTen.has_entries(kind, TEST_TOP_TEN) and not TopTen.has_entries(Campaign.MY_TYPE, TEST_TOP_TEN),
+		"top ten: has entries")
+	var state := _state(Vector2i(4, 4))
+	state.kills = 4
+	state.turn = 6
+	var source := Campaign.source_for(3, 10, Campaign.MY_TYPE, 20, "run1")
+	var entry := TopTen.entry_for(source, state, false)
+	_check(int(entry["points"]) == 14 and int(entry["turns"]) == 25 and int(entry["level"]) == 3
+		and entry["run"] == "run1", "top ten: entry from the game")
+	_remove(TEST_TOP_TEN)
 
 
 func _test_editor_rules() -> void:

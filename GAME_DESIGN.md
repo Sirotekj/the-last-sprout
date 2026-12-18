@@ -163,15 +163,19 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
     je zašedlá, viz kap. 11), Vypnout ukončí program,
   - O hře je zatím zašedlé (pravidla a ovládání se doplní později).
 - **Hra:** obrazovka podle kap. 3.
-  - **Menu ve hře:** Pokračovat, Uložit, Nápověda, Hrát znovu, Ukončit hru.
-    Nápověda zavře menu a spustí návod; po posledním „OK“ se hráč vrátí do hry.
-  - Ukončit hru vrátí hráče do hlavního menu (u levelu zkoušeného z editoru zpět do editoru).
-- **Výhra levelu, výhra hry, prohra:** dialog s nabídkou dalšího kroku
+  - **Menu ve hře:** Pokračovat, Uložit, Nápověda, Top Ten (jen v kampaních), Hrát znovu,
+    Ukončit hru. Nápověda zavře menu a spustí návod; po posledním „OK“ se hráč vrátí do hry.
+    Top Ten ukáže tabulku kampaně, kterou hráč hraje; „OK“ vrátí do menu ve hře.
+  - Ukončit hru v kampani ukončí hraní kampaně: zobrazí se Top Ten (viz níže) a pak hlavní
+    menu. U levelu zkoušeného z editoru vrátí zpět do editoru.
+- **Výhra levelu, prohra:** dialog s nabídkou dalšího kroku
   (Další level / Hrát znovu / Ukončit hru).
+- **Výhra posledního levelu kampaně:** rovnou Top Ten (Hrát znovu už není), pak hlavní menu.
+  Při zkoušení levelu z editoru dialog výhry (Hrát znovu / Ukončit hru).
 - **Dvě kampaně:** oficiální kampaň (Nová hra, levely `levels/`) a **Moje kampaň**
   (levely, které hráč vytvořil v editoru). Jsou oddělené, hrají se stejně (Další level vede
-  na další level téže kampaně) a každá má své „Zničené celkem“ (později i vlastní tabulku
-  top ten). Nadpis: u oficiální kampaně „Level N“, u Mojí kampaně název levelu.
+  na další level téže kampaně) a každá má své „Zničené celkem“ a vlastní tabulku Top Ten.
+  Nadpis: u oficiální kampaně „Level N“, u Mojí kampaně název levelu.
 - **Zničené celkem** (v obou kampaních, při zkoušení levelu z editoru se nezobrazuje):
   součet zničených výhonků ze všech dokončených levelů dané kampaně + zničené v aktuálním
   levelu, takže roste průběžně.
@@ -179,7 +183,28 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
   - Hrát znovu zahodí aktuální pokus: počet klesne zpět na součet dokončených levelů.
   - Nová hra a Moje kampaň (i nové hraní od 1. levelu po výhře celé kampaně) začínají od 0.
   - Výhonky zaniklé přelidněním se nepočítají (stejně jako u „Zničené výhonky“).
+- **Tahy kampaně:** součet tahů z dokončených levelů + tahy v aktuálním levelu; počítá se
+  stejně jako Zničené celkem (Hrát znovu zahodí tahy aktuálního pokusu). Tahy levelu = počet
+  akcí hráče v něm.
 - **Editor:** viz kap. 11.
+
+**Top Ten:**
+- Dvě tabulky po 10 místech: oficiální kampaň a Moje kampaň (`user://top_ten.json`).
+- Sloupce: pořadí | Jméno | Level | Tahů | Bodů. Volná místa ukazují „...“.
+  - **Body** = Zničené celkem, **Tahů** = tahy kampaně, **Level** = level, ve kterém hráč
+    skončil (po výhře celé kampaně poslední level). U Mojí kampaně „dosažený level / počet
+    levelů kampaně“ v době zápisu, např. „3 / 7“.
+  - Pořadí: víc bodů; při shodě méně tahů; při shodě starší záznam.
+- Kdy: po výhře posledního levelu kampaně a po Ukončit hru (z menu ve hře, po prohře nebo
+  po výhře levelu). Při zkoušení levelu z editoru ne.
+- **Podepsat se:** když se hráč umístí (tabulka má volné místo nebo je lepší než desátý;
+  0 bodů se neumístí), nejdřív se objeví malé okno „Tvoje jméno“, pole na nejvýš 6 znaků
+  s počítadlem „0/6“ a tlačítko „OK“ (aktivní, až je napsán aspoň 1 znak). Pak tabulka se
+  zvýrazněným novým záznamem. Kdo se neumístí, uvidí rovnou tabulku.
+- Jedno hraní kampaně = nejvýš jeden záznam. Hraní dostane při startu kampaně identifikátor
+  (`source.run`, ukládá se s hrou). Když hráč ukončí hru, pak ji načte přes Pokračovat
+  a ukončí znovu, záznam se jen aktualizuje (bez nového podpisu).
+- Pod tabulkou tlačítko „OK“: po konci hraní vede do hlavního menu.
 
 **Nápověda (návod):**
 - Zobrazí se při úplně první Nové hře na daném počítači (pak se uloží příznak
@@ -209,8 +234,9 @@ Hra má tři obrazovky. Mezi všemi se přepíná krátkým ztmavením do čern�
 - Ukládá se: odkud level je (oficiální kampaň nebo Moje kampaň a číslo levelu),
   pozice a počty všech výhonků, pozice bojovníka, zbývající použití kulometu,
   plamenometu a granátů, počet zničených výhonků a číslo tahu a u kampaně součet
-  zničených výhonků z dokončených levelů (`source.campaign_kills`; ve starších uložených
-  hrách chybí a bere se jako 0).
+  zničených výhonků a tahů z dokončených levelů (`source.campaign_kills`,
+  `source.campaign_turns`; ve starších uložených hrách chybí a bere se jako 0) a identifikátor
+  hraní pro Top Ten (`source.run`).
 - Uloženou hru načte volba **Pokračovat** v hlavním menu.
 - Když hráč v editoru změní Moji kampaň (uloží nebo smaže level) a uložená hra je
   z Mojí kampaně, uložená hra se smaže (dotaz před změnou na to upozorní).
@@ -277,6 +303,9 @@ v souborech `levels/`).
   zeptají „Neuložené změny se ztratí. Pokračovat?“.
 - **Uložená hra:** když je uložená hra z Mojí kampaně, Uložit a Smazat se nejdřív zeptají
   a upozorní, že se uložená hra smaže (kap. 9); po potvrzení se smaže.
+- **Top Ten:** když má tabulka Mojí kampaně záznamy, Uložit a Smazat se nejdřív zeptají
+  s upozorněním „Změnou kampaně se mění podmínky pro Top Ten. Dosavadní výsledky zůstanou.“
+  Tabulka se nemaže.
 
 ## 12. Grafika
 
